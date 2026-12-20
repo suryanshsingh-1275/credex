@@ -1,3 +1,4 @@
+import { IntakeForm } from "@/components/IntakeForm";
 import { WorkloadForm } from "@/components/WorkloadForm";
 
 export default function Home() {
@@ -20,8 +21,13 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <section id="workload" className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-2xl font-semibold">Describe your LLM workload</h2>
+        <IntakeForm />
+        <div className="my-6 border-t border-gray-200" />
+        <p className="mb-4 text-sm text-gray-700">
+          Or fill in the form manually. Every value is editable before you calculate.
+        </p>
         <WorkloadForm />
       </section>
 
