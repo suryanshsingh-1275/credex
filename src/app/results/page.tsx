@@ -4,6 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { TopModelsTable } from "@/components/TopModelsTable";
+import { SavingsCTAs } from "@/components/SavingsCTAs";
 import { calculateWorkload } from "@/lib/engine/calculate";
 import type { CalculationResult } from "@/lib/engine/types";
 import { loadWorkload } from "@/lib/workload-storage";
@@ -100,6 +101,7 @@ export default function ResultsPage() {
 
       <LeverChart result={result} />
       <TopModelsTable result={result} />
+      <SavingsCTAs result={result} />
 
       <p className="mt-8 text-sm text-gray-600">
         Engine version {result.engineVersion}. This is an estimate from list prices and
