@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { TopModelsTable } from "@/components/TopModelsTable";
 import { calculateWorkload } from "@/lib/engine/calculate";
 import type { CalculationResult } from "@/lib/engine/types";
 import { loadWorkload } from "@/lib/workload-storage";
+
+const LeverChart = dynamic(() => import("@/components/LeverChart"), {
+  ssr: false,
+  loading: () => <p role="status">Loading chart…</p>,
+});
 
 function dollars(micros: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -90,6 +97,9 @@ export default function ResultsPage() {
           ))}
         </ul>
       </section>
+
+      <LeverChart result={result} />
+      <TopModelsTable result={result} />
 
       <p className="mt-8 text-sm text-gray-600">
         Engine version {result.engineVersion}. This is an estimate from list prices and
