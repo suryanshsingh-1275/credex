@@ -40,6 +40,11 @@ const emptyLine = (): WorkloadLine => ({
   batchEligibleShare: 0,
 });
 
+function currentCostForLine(line: WorkloadLine): number {
+  const model = models.find((candidate) => candidate.id === line.modelId);
+  return model ? estimateCostMicros(model, line) : 0;
+}
+
 function dollars(micros: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -339,11 +344,9 @@ export function WorkloadForm() {
             />
           </div>
           <div className="flex items-center justify-between">
-            const model = models.find((candidate) => candidate.id === line.modelId);
-              const currentCost = model ? estimateCostMicros(model, line) : 0;
-              <p className="text-sm text-gray-600">
-                Current list-price cost: {dollars(currentCost)}/month
-              </p>
+            <p className="text-sm text-gray-600">
+              Current list-price cost: {dollars(currentCostForLine(line))}/month
+            </p>
             <button
               type="button"
               onClick={() => removeLine(lineIndex)}
