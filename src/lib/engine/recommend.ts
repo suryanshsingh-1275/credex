@@ -1,8 +1,8 @@
 import { models, type ModelPrice } from "@/data/models";
 import { getAllowedModels } from "@/data/tiers";
 import { estimateCostMicros } from "@/lib/engine/levers";
+import type { LeverContribution, TopModelOption } from "@/lib/engine/types";
 import type { WorkloadLine } from "@/lib/schemas/workload";
-import type { TopModelOption } from "@/lib/engine/types";
 
 function tradeOffFor(tier: ModelPrice["tier"]): string {
   switch (tier) {
@@ -53,15 +53,19 @@ export function buildReason(
   line: WorkloadLine,
   baseModel: ModelPrice,
   recommendedModel: ModelPrice,
-  changed: boolean,
-  savingsMicros: number,
+  levers: LeverContribution[],
+  currentMicros: number,
+  optimizedMicros: number,
 ): string {
-  if (!changed) {
-    return `No downgrade: ${baseModel.name} already meets the ${line.qualityRequirement.replaceAll(
-      "_",
-      " ",
-    )} requirement or is the cheapest acceptable option.`;
+  if (levers.length === 0) {
+    return `No lever reduces this line; ${baseModel.name} is already efficient at this volume.`;
   }
-  const dollars = (savingsMicros / 1_000_000).toFixed(2);
-  return `Downgrading from ${baseModel.name} to ${recommendedModel.name} saves about $${dollars}/month at this line's token volume.`;
+  const labels = levers
+    .filter((lever) => !lever.isCommitment)
+    .map((lever) => lever.lever);
+  const currentDollars = (currentMicros / 1_000_000).toFixed(2);
+  const optimizedDollars = (optimizedMicros / 1_000_000).toFixed(2);
+  return `Recommended base: ${recommendedModel.name}. Applied ${labels.join(
+    ", ",
+  )} plus the 20% committed-capacity discount; this line moves from $${currentDollars}/month to $${optimizedDollars}/month.`;
 }

@@ -7,6 +7,7 @@ export interface LeverContribution {
   lever: LeverName;
   savingsMicros: number;
   description: string;
+  isCommitment?: boolean;
 }
 
 export interface TopModelOption {

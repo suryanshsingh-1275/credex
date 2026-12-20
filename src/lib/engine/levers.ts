@@ -1,5 +1,5 @@
-import { getModel, type ModelPrice } from "@/data/models";
-import { getAllowedModels } from "@/data/tiers";
+import { models, type ModelPrice } from "@/data/models";
+import { getAllowedModels, type QualityRequirement, type TaskType } from "@/data/tiers";
 import type { WorkloadLine } from "@/lib/schemas/workload";
 
 export function estimateCostMicros(model: ModelPrice, line: WorkloadLine): number {
@@ -40,4 +40,60 @@ export function chooseDowngrade(
     return { model: baseModel, changed: false };
   }
   return { model: cheapest, changed: true };
+}
+
+const routingShares: Record<TaskType, Record<QualityRequirement, number>> = {
+  chat: { must_stay_frontier: 0, good_enough: 0.6, cheapest_that_works: 0.8 },
+  classification_extraction: {
+    must_stay_frontier: 0,
+    good_enough: 0.5,
+    cheapest_that_works: 0.8,
+  },
+  summarisation: { must_stay_frontier: 0, good_enough: 0.4, cheapest_that_works: 0.7 },
+  code_generation: { must_stay_frontier: 0, good_enough: 0.3, cheapest_that_works: 0.6 },
+  rag_qa: { must_stay_frontier: 0, good_enough: 0.4, cheapest_that_works: 0.7 },
+  agentic: { must_stay_frontier: 0, good_enough: 0.25, cheapest_that_works: 0.5 },
+};
+
+export function routingShareFor(line: WorkloadLine, model: ModelPrice): number {
+  if (line.qualityRequirement === "must_stay_frontier") return 0;
+  if (model.tier === "smallest") return 0;
+  return routingShares[line.taskType][line.qualityRequirement] ?? 0;
+}
+
+export function smallestForProvider(
+  provider: ModelPrice["provider"],
+): ModelPrice | undefined {
+  return models.find((model) => model.provider === provider && model.tier === "smallest");
+}
+
+export function routingCostFor(
+  baseCostMicros: number,
+  smallCostMicros: number,
+  share: number,
+): number {
+  return Math.round((1 - share) * baseCostMicros + share * smallCostMicros);
+}
+
+export function cachingSavingsFor(
+  portions: Array<{ model: ModelPrice; fraction: number }>,
+  repeatedInputTokens: number,
+): number {
+  let total = 0;
+  for (const portion of portions) {
+    if (portion.model.cachedInputPer1M == null) continue;
+    total +=
+      portion.fraction *
+      repeatedInputTokens *
+      (portion.model.inputPer1M - portion.model.cachedInputPer1M);
+  }
+  return Math.round(total);
+}
+
+export function batchSavingsFor(
+  costMicros: number,
+  discount: number | null,
+): number {
+  if (discount == null || discount <= 0) return 0;
+  return Math.round(costMicros * discount);
 }
