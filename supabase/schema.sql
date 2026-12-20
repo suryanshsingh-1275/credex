@@ -1,10 +1,12 @@
-create table if not exists leads (
-  id bigint generated always as identity primary key,
-  email text not null,
-  company text,
-  kind text not null default 'price_drop',
+create table if not exists reports (
+  id text primary key,
+  engine_version text not null,
+  current_total_micros bigint not null,
+  optimized_total_micros bigint not null,
+  total_savings_micros bigint not null,
+  annual_savings_micros bigint not null,
+  payload jsonb not null,
   created_at timestamptz not null default now()
 );
 
-create unique index if not exists leads_email_kind_unique
-  on leads (lower(email), kind);
+create index if not exists reports_created_at_idx on reports (created_at desc);

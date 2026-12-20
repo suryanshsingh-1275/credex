@@ -4,6 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { TopModelsTable } from "@/components/TopModelsTable";
+import { ShareReport } from "@/components/ShareReport";
 import { SavingsCTAs } from "@/components/SavingsCTAs";
 import { calculateWorkload } from "@/lib/engine/calculate";
 import type { CalculationResult } from "@/lib/engine/types";
@@ -101,6 +102,7 @@ export default function ResultsPage() {
 
       <LeverChart result={result} />
       <TopModelsTable result={result} />
+      <ShareReport result={result} />
       <SavingsCTAs result={result} />
 
       <p className="mt-8 text-sm text-gray-600">
