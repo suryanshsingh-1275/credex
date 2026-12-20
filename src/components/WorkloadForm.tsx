@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { models } from "@/data/models";
 import { calculateWorkload } from "@/lib/engine/calculate";
@@ -368,6 +369,12 @@ export function WorkloadForm() {
 
       {result ? (
         <section aria-live="polite" className="space-y-6 rounded-lg bg-gray-50 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold">Quick result</h2>
+            <Link href="/results" className="rounded-md bg-gray-900 px-4 py-2 text-white">
+              Open full results page
+            </Link>
+          </div>
           <div className="grid gap-4 md:grid-cols-3">
             <div>
               <p className="text-sm uppercase tracking-wide text-gray-600">Current monthly</p>
