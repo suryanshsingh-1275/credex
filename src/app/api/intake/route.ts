@@ -1,12 +1,25 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { acquireAiBudget } from "@/lib/ai-budget";
 import { extractIntake } from "@/lib/llm/intake";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   text: z.string().min(1).max(1500),
 });
 
 export async function POST(request: Request) {
+  const rateLimit = checkRateLimit(request, { windowMs: 10 * 60 * 1000, max: 10 }, "intake");
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { ok: false, message: "Too many intake requests. Try again in a few minutes." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.max(1, Math.ceil(rateLimit.retryAfterMs / 1000))) },
+      },
+    );
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = bodySchema.safeParse(body);
 
@@ -14,6 +27,19 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, message: "Describe your workload in 1-1500 characters." },
       { status: 400 },
+    );
+  }
+
+  const budget = acquireAiBudget();
+  if (!budget.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        reason: "budget",
+        message: "AI intake is at its daily limit. Fill in the form manually.",
+        fallback: true,
+      },
+      { status: 200 },
     );
   }
 
