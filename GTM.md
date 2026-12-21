@@ -1,35 +1,57 @@
-# GTM.md
+# Go-to-Market Strategy
 
-## Target user
+## 1. Target customer
 
-Software engineer or engineering manager at a Series A–B startup (10–60 people) who owns the LLM API bill. They have already shipped an AI feature (support bot, tagging pipeline, summarization, RAG QA) and are seeing a monthly LLM spend they have not revisited since launch. They search terms like "LLM API cost optimizer," "reduce OpenAI bill," "Anthropic batch pricing," and "prompt caching savings."
+Spendtrim is designed for developers and small engineering teams that use multiple LLM APIs and want to understand whether their current workload can be handled at a lower cost.
 
-## Trigger moment
+The initial target customers are:
 
-The monthly provider invoice arrives and is higher than expected, or the CFO asks engineering to justify AI spend. The engineer wants a defensible breakdown—current vs. optimized, with per-lever savings—before committing to a committed-capacity contract or a model migration.
+- Indie developers building AI-powered applications.
+- Early-stage startups using LLM APIs in production.
+- Small engineering teams experimenting with multiple model providers.
+- Developers who want to estimate costs before committing to a model or provider.
 
-## Communities and channels (no paid budget)
+These users often compare models based on quality and speed, but may not evaluate the total cost of their actual workload. Spendtrim helps them make that comparison using workload characteristics such as input tokens, output tokens, request volume, latency requirements, and task type.
 
-- **X / Twitter**: post the public report link with the savings figure and the OG image; tag LLM infra accounts and founder threads about API cost.
-- **Hacker News**: launch post showing a real before/after for a common stack (e.g., "We cut a $2,400/month GPT-4 support bot to $900/month with downgrade + caching + batch").
-- **Discords and Slacks**: LLM engineering, AI startup, and indie hacker servers where people discuss API bills.
-- **Newsletters**: reply to LLM ops and AI tooling newsletters with a one-line link to the free calculator.
-- **Reddit**: r/MachineLearning, r/LocalLLaMA, r/sidebar (self-post only where allowed).
+## 2. Problem and positioning
 
-## 30-day plan for the first 100 users (no paid budget)
+The main problem is not simply that LLM APIs are expensive. It is that developers may use a more expensive model than their workload requires, overlook caching opportunities, or fail to compare providers consistently.
 
-- **Week 1**: Ship the landing page and calculator. Post on HN and X. Share with 5 founder friends for feedback. Target: 10 reports, 2 calls booked.
-- **Week 2**: Add the "tell me when prices drop" lead capture. Post in 3 Discords and 2 Slacks. Target: 30 cumulative reports, 5 calls.
-- **Week 3**: Publish a before/after case study on X and a newsletter reply. Target: 60 cumulative reports, 10 calls.
-- **Week 4**: Repost the HN launch with updated numbers. Add share-to-X on report pages. Target: 100 cumulative reports, 15 calls.
+Spendtrim positions itself as a practical cost-planning tool rather than another LLM gateway. A user describes a workload, reviews or edits the extracted assumptions, and receives a cost estimate with possible optimization strategies.
 
-## Meterline-only channel
+The main value proposition is:
 
-Meterline's routing-gateway data and public model benchmarks can power a "live price check" page that shows which providers actually lowered list prices this month—something a generic cost calculator cannot do because it only knows list prices, not real-time gateway routing data.
+**Understand your LLM workload. Compare the cost. Find practical ways to reduce it.**
 
-## Good week-1 numbers
+## 3. Initial acquisition channels
 
-- 20+ reports created
-- 5+ email signups
-- 1+ Meterline call booked from a high-savings CTA
-- Lighthouse mobile Accessibility >= 90 on the deployed URL
+I would begin with channels where developers already discuss AI infrastructure and API costs:
+
+- **Developer communities:** Share useful cost-comparison examples in relevant Reddit communities, Hacker News discussions, and developer Discord servers, following each community's posting rules.
+- **Technical content:** Publish examples showing how model selection, caching, routing, and batching can change estimated costs.
+- **Direct outreach:** Contact indie developers and small AI startups and ask them to test Spendtrim on a real workload.
+- **GitHub:** Keep the repository public, document the calculation approach, and make it easy for developers to inspect the assumptions.
+
+I would not begin with paid advertising. At this stage, the priority is learning whether developers find the estimates useful and whether they return to use the tool.
+
+## 4. Activation and conversion
+
+The first activation event is a user successfully entering a workload and viewing a cost estimate. The next important event is interaction with an optimization recommendation, such as changing a model or reviewing the effect of caching.
+
+The free experience should remain useful without requiring an account. A possible future paid offering could include saved reports, team workspaces, historical comparisons, and scheduled cost reviews.
+
+I would validate willingness to pay before implementing subscriptions. A pricing page alone would not prove demand.
+
+## 5. Early validation plan
+
+My first validation goal is to speak with developers who currently use LLM APIs. I would ask how they estimate costs, what they monitor, whether they have changed models to reduce spending, and what information they need before trusting a cost recommendation.
+
+I would then observe whether they can use Spendtrim without assistance and whether its results change a real decision.
+
+The early success criteria are qualitative: users understand the output, trust the assumptions, identify at least one useful optimization, and express interest in using the tool again.
+
+## 6. Risks
+
+The biggest risk is inaccurate or outdated pricing data. Another risk is that estimated savings may not match real production results because model quality, retries, prompt length, caching behaviour, and provider-specific billing rules vary.
+
+Spendtrim should therefore display assumptions clearly and describe savings as estimates rather than guaranteed reductions. Its recommendations should be validated against actual workload data before teams make production changes.
