@@ -56,3 +56,4 @@ All prices below were read from the official provider pages listed on 2026-12-20
 - DeepSeek peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday-Friday, excluding Chinese public holidays; all other hours are off-peak at half the listed price. This catalog uses peak list prices.
 - Mistral, DeepSeek, and Groq batch rates are either unverified or not listed, so the engine models zero batch savings for those providers rather than inventing a discount.
 - The catalog uses the model IDs and prices above; if a provider changes a price, update the model, PRICING_SOURCES.md, and the checkedAt date together.
+- Cache + batch stacking: OpenAI, Anthropic, and Google pages list both features, but the 2026-12-20 snapshots did not confirm that a single request can take both a cache-read rate and a Batch API rate. The engine applies caching first, then batch on remaining spend for the batch-eligible share only. It does not invent a stacked per-token rate.
