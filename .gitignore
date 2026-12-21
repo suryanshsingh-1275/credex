@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# assignment PDF (not part of the repo)
+"Web Dev Assignment 2026 Credex.pdf"
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
