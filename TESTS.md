@@ -1,58 +1,71 @@
-# TESTS.md
+# Testing Strategy
 
-Run the full suite from the repo root:
+## Overview
 
+Spendtrim separates natural-language workload extraction from deterministic cost calculation. This makes it possible to test the calculation engine independently from the LLM integration.
+
+The cost engine should produce predictable results for the same workload and pricing inputs. The LLM integration should validate model output before the extracted values are passed into the application.
+
+The tests below describe the coverage expected for the project. Test results should only be marked as passing after they have been executed locally or in CI.
+
+## Cost engine tests
+
+| Test | Expected behaviour |
+|---|---|
+| 1. Basic workload calculation | Calculates estimated input and output token costs using the selected model's rates. |
+| 2. Monthly request scaling | Scales the estimate correctly when monthly request volume changes. |
+| 3. Zero-token workload | Handles zero input and output tokens without producing invalid values. |
+| 4. Model comparison | Calculates comparable estimates for multiple supported models using their configured rates. |
+| 5. Downgrade optimization | Calculates the estimated effect of switching to a lower-cost model. |
+| 6. Caching optimization | Applies the configured cache-hit assumption and calculates the resulting estimate. |
+| 7. Routing optimization | Calculates the effect of routing eligible requests to a cheaper model. |
+| 8. Invalid workload values | Rejects negative or otherwise invalid workload inputs instead of producing misleading estimates. |
+
+## LLM extraction and validation tests
+
+| Test | Expected behaviour |
+|---|---|
+| 9. Valid structured response | Accepts a valid Gemini response after schema validation. |
+| 10. Invalid structured response | Rejects malformed or incomplete model output. |
+| 11. Missing workload fields | Applies supported defaults or reports validation errors for required fields. |
+| 12. Invalid numeric values | Rejects negative, non-finite, or incorrectly typed numeric values. |
+
+## Manual verification
+
+The following user flows should also be checked manually:
+
+1. Open the landing page.
+2. Submit a natural-language workload description.
+3. Review and edit the extracted workload fields.
+4. Submit a manually entered workload if extraction is unavailable.
+5. View the cost comparison and optimization results.
+6. Open a generated public report.
+7. Test the application with optional persistence and email configuration disabled.
+
+## Running tests
+
+Run the following commands from the project root, using the scripts defined in `package.json`:
+
+```bash
+npm install
+npm run test
+npm run lint
+npm run typecheck
+npm run build
 ```
-npm test
-```
 
-That is `vitest run`. Watch mode: `npm run test:watch`.
+If a script is not defined in the project, use the corresponding package script or add it before relying on that command in CI.
 
-## Cost engine (`tests/engine.test.ts`)
+## Limitations
 
-1. `matches hand-computed current cost` — GPT-5.6 Luna, 1000 requests, 1000 in / 500 out tokens, expected 800_000 micro-dollars.
-2. `never optimizes above current cost and never goes negative` — several lines including frontier + cache/batch and a Groq model with no cache.
-3. `keeps a frontier model when the quality requires it` — `must_stay_frontier` produces no downgrade lever.
-4. `downgrades a non-frontier line to the cheapest acceptable model` — `chooseDowngrade` changes GPT-5.6 Sol on `good_enough`.
-5. `applies the documented routing split` — code_generation / good_enough uses 30% to the provider smallest after downgrade.
-6. `uses the new model cache pricing after a downgrade, not the old model price` — caching savings match the post-downgrade portions.
-7. `returns zero caching savings when the serving model has no cache price` — Groq OSS 120B.
-8. `applies the batch discount to the batch-eligible share` — Haiku 5.5, 100% batch-eligible, 50% batch rate.
-9. `scales batch savings by the batch-eligible share` — 50% eligible is half of 100% eligible on the same line.
-10. `applies the 20% committed discount last` — last lever is `committed`; remaining cost is current minus the sum of levers.
-11. `sums lever savings exactly to total savings without double-counting` — waterfall identity.
-12. `returns an honest no-savings message for a zero-cost line`.
-13. `scales annual savings by twelve and totals lines correctly` — support bot + nightly tagging presets.
-14. `returns three distinct top model options per line`.
+Unit tests can verify arithmetic, validation, and deterministic optimization logic. They cannot prove that a cost estimate matches a provider's real invoice. Provider pricing, discounts, caching rules, and model availability can change, so pricing data must be reviewed separately.
 
-## LLM output validation (`tests/schemas.test.ts`)
+## Test status
 
-15. `accepts a bundled preset` — workload schema.
-16. `rejects an unknown model id`.
-17. `rejects zero requests`.
-18. `accepts valid JSON with inferred flags`.
-19. `rejects malformed JSON`.
-20. `rejects missing fields`.
-21. `rejects out-of-range values`.
-22. `rejects an unknown model name`.
-23. `requires inferred flags`.
-24. `handles prose and code fences around JSON`.
-25. `maps known display names and rejects unknown ones`.
+Update this section after executing the commands:
 
-## Rate limiter (`tests/rate-limit.test.ts`)
-
-26. `allows requests under the max`.
-27. `blocks the third request in the window`.
-28. `isolates counters per hashed IP`.
-
-## Daily LLM budget (`tests/ai-budget.test.ts`)
-
-29. `allows calls while the daily cap remains`.
-30. `blocks after the daily cap is exhausted`.
-31. `never allows a configured cap above $5/day`.
-
-## Public serializer (`tests/public-report.test.ts`)
-
-32. `strips email and company keys from a tainted payload`.
-
-CI runs `npm test` on every push to `main` via `.github/workflows/ci.yml`.
+- Cost engine tests: [record actual result]
+- LLM validation tests: [record actual result]
+- Lint: [record actual result]
+- Type checking: [record actual result]
+- Production build: [record actual result]
