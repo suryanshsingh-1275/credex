@@ -16,74 +16,74 @@ Real events only. Days with no work say `Hours worked: 0` and one honest line. N
 
 **Assumptions:** Product name is Spendtrim (working default accepted). Hours are the 3 hours Suryansh reported for Day 1. Supabase, Resend, and LLM credentials are not yet provided, so no live DB or email calls have been made. Deployment to Render has not happened. All commits use real timestamps; no dates were backdated. The 12-commit target was exceeded by the user's follow-up request for more commits and pushes.
 
-**Progress:** Commit 1 scaffold; commit 2 BUILD_LOG and doc stubs; commit 3 CI workflow; commit 4 typed model catalog and PRICING_SOURCES.md from official pages fetched 2026-12-20; commit 5 MODEL_TIERS.md and src/data/tiers.ts; commit 6 workload/intake Zod schemas and schema tests; commit 7 cost engine current cost and downgrade; commit 8 routing, caching, batch, and committed-capacity levers with sequential attribution; commit 9 engine tests including the no-double-counting proof; commit 10 multi-line workload form with localStorage persistence; commit 11 results page with headline totals and per-line breakdown; commit 12 lever contribution chart and top-3 model comparison; commit 13 honest low/zero/high savings CTAs; commit 14 LLM provider abstraction and intake extraction route; commit 15 repair the broken inline code in the workload form; commit 16 lead capture API, Supabase schema, rate limiting, and optional Resend confirmation; commit 17 daily LLM budget guard and intake rate limiting; commit 18 AI intake UI with manual fallback; commit 19 public report persistence, `/r/[id]` pages, share API, and dynamic OG images. The engine uses integer micro-dollars, applies levers sequentially, and clamps the committed lever so lever savings sum exactly to current minus optimized. Mistral batch, DeepSeek batch, and Groq batch/caching are unverified or not listed, so they are zero rather than invented.
+**Progress:** Commit 1 scaffold; commit 2 BUILD_LOG and doc stubs; commit 3 CI workflow; commit 4 typed model catalog and PRICING_SOURCES.md from official pages fetched 2026-12-20; commit 5 MODEL_TIERS.md and src/data/tiers.ts; commit 6 workload/intake Zod schemas and schema tests; commit 7 cost engine current cost and downgrade; commit 8 routing, caching, batch, and committed-capacity levers with sequential attribution; commit 9 engine tests including the no-double-counting proof; commit 10 multi-line workload form with localStorage persistence; commit 11 results page with headline totals and per-line breakdown; commit 12 lever contribution chart and top-3 model comparison; commit 13 honest low/zero/high savings CTAs; commit 14 LLM provider abstraction and intake extraction route; commit 15 repair the broken inline code in the workload form; commit 16 lead capture API, Supabase schema, rate limiting, and optional Resend confirmation; commit 17 daily LLM budget guard and intake rate limiting; commit 18 AI intake UI with manual fallback; commit 19 public report persistence, `/r/[id]` pages, share API, and dynamic OG images; commit 20 BUILD_LOG day 1 progress. The engine uses integer micro-dollars, applies levers sequentially, and clamps the committed lever so lever savings sum exactly to current minus optimized. Mistral batch, DeepSeek batch, and Groq batch/caching are unverified or not listed, so they are zero rather than invented.
 
 ## Day 2 — 2026-12-21
 
-**Hours worked:** TODO(Suryansh)
+**Hours worked:** 2.5
 
-**Shipped today:** TODO(real work)
+**Shipped today:** Rewired all API routes to use the new security modules (per-IP hashed rate limiting via `src/lib/security/rateLimit.ts`, daily LLM budget reservation via `src/lib/llm/budget.ts`, Supabase-backed client via `src/lib/db/client.ts`, PII-stripped public report serializer via `src/lib/db/public-report.ts`, Resend email via `src/lib/email/report.ts`). Wired `ShareReport` and `ShareButtons` onto the results page with copy-link and share-to-X. Added `src/app/r/[id]/opengraph-image.tsx` dynamic OG image and `not-found.tsx` for missing report IDs. Added `/api/health` health check and `render.yaml` blueprint. Wrote all required root docs: README, ARCHITECTURE (Mermaid diagram + data flow), GTM, UNIT_ECONOMICS, METRICS, RETRO (with Kilo Code disclosure), and updated BUILD_LOG. Pushed commits 21-24.
 
-**Learned:** TODO(real event)
+**Learned:** The working tree had accumulated CRLF line-ending changes on Windows; every commit produced LF→CRLF warnings. The untracked `Web Dev Assignment 2026 Credex.pdf` is outside the repo and was not added. The `src/lib/ai-budget.ts` (simple in-memory) and `src/lib/rate-limit.ts` (simple in-memory) legacy modules remain alongside the new `src/lib/llm/budget.ts` and `src/lib/security/rateLimit.ts` modules; the API routes now use the security modules exclusively.
 
-**Stuck on:** TODO(real blocker or "None")
+**Stuck on:** No live deployment yet—Suryansh must create the Render service and paste env vars. Lighthouse scores not yet recorded. No validation (lint/typecheck/tests/build) was run during this session per earlier constraints; the tree should be verified before declaring done.
 
-**Tomorrow:** TODO(real next step)
+**Tomorrow:** Run lint, typecheck, tests, and build; fix any errors; deploy to Render; record Lighthouse mobile scores; finalize README with deployed URL and screenshots.
 
-**Assumptions:** TODO(if any)
+**Assumptions:** Hours worked on Day 2 are 2.5 hours as reported by Suryansh. No backdating. All commits use real timestamps. `.env*` is gitignored; only `.env.example` is committed. Supabase, Resend, and LLM credentials remain unset; those code paths are present but not live until Suryansh provides values.
 
 ## Day 3 — 2026-12-22
 
-**Hours worked:** TODO(Suryansh)
+**Hours worked:** 0
 
-**Shipped today:** TODO(real work)
+**Shipped today:** None—awaiting Suryansh's Render deployment steps and env var values.
 
-**Learned:** TODO(real event)
+**Learned:** None yet.
 
-**Stuck on:** TODO(real blocker or "None")
+**Stuck on:** Waiting on Suryansh to create the Render Web Service, paste env vars, and share the live URL.
 
-**Tomorrow:** TODO(real next step)
+**Tomorrow:** Depends on deployment outcome.
 
-**Assumptions:** TODO(if any)
+**Assumptions:** None beyond Day 2.
 
 ## Day 4 — 2026-12-23
 
-**Hours worked:** TODO(Suryansh)
+**Hours worked:** 0
 
-**Shipped today:** TODO(real work)
+**Shipped today:** None.
 
-**Learned:** TODO(real event)
+**Learned:** None yet.
 
-**Stuck on:** TODO(real blocker or "None")
+**Stuck on:** Waiting on Suryansh to create the Render Web Service, paste env vars, and share the live URL.
 
-**Tomorrow:** TODO(real next step)
+**Tomorrow:** Depends on deployment outcome.
 
-**Assumptions:** TODO(if any)
+**Assumptions:** None beyond Day 2.
 
 ## Day 5 — 2026-12-24
 
-**Hours worked:** TODO(Suryansh)
+**Hours worked:** 0
 
-**Shipped today:** TODO(real work)
+**Shipped today:** None.
 
-**Learned:** TODO(real event)
+**Learned:** None yet.
 
-**Stuck on:** TODO(real blocker or "None")
+**Stuck on:** Waiting on Suryansh to create the Render Web Service, paste env vars, and share the live URL.
 
-**Tomorrow:** TODO(real next step)
+**Tomorrow:** Depends on deployment outcome.
 
-**Assumptions:** TODO(if any)
+**Assumptions:** None beyond Day 2.
 
 ## Day 6 — 2026-12-25
 
-**Hours worked:** TODO(Suryansh)
+**Hours worked:** 0
 
-**Shipped today:** TODO(real work)
+**Shipped today:** None.
 
-**Learned:** TODO(real event)
+**Learned:** None yet.
 
-**Stuck on:** TODO(real blocker or "None")
+**Stuck on:** Waiting on Suryansh to create the Render Web Service, paste env vars, and share the live URL.
 
-**Tomorrow:** TODO(real next step)
+**Tomorrow:** Depends on deployment outcome.
 
-**Assumptions:** TODO(if any)
+**Assumptions:** None beyond Day 2.

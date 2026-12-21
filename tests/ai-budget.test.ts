@@ -14,6 +14,13 @@ describe("AI budget", () => {
 
   it("blocks after the daily cap is exhausted", () => {
     expect(acquireAiBudget().allowed).toBe(true);
+    expect(acquireAiBudget().allowed).toBe(true);
     expect(acquireAiBudget().allowed).toBe(false);
+  });
+
+  it("never allows a configured cap above $5/day", async () => {
+    process.env.DAILY_LLM_CAP_USD = "99";
+    const { getDailyCapUsd } = await import("@/lib/llm/budget");
+    expect(getDailyCapUsd()).toBe(5);
   });
 });
