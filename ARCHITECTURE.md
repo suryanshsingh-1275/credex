@@ -1,68 +1,102 @@
 # ARCHITECTURE.md
 
-## System diagram (Mermaid)
+## System diagram
 
 ```mermaid
 flowchart TD
-    A[Visitor lands on /] --> B[Describe workload]
-    B --> C[Manual form or AI intake textarea]
-    C --> D{AI intake?}
-    D -- Yes --> E[POST /api/intake]
-    E --> F[Rate limit -> daily budget -> LLM -> Zod -> fallback]
-    F -- Valid JSON --> G[Show extracted lines with inferred badges]
-    F -- Fallback --> H[Manual form only]
-    G --> I[Press Calculate]
-    H --> I
-    I --> J[calculateWorkload sequential waterfall]
-    J --> K[Downgrade -> Routing -> Caching -> Batch -> Committed]
-    K --> L[Results page: headline + per-line + chart + CTAs]
-    L --> M[Save report -> POST /api/reports]
-    M --> N[Store report snapshot, strip PII, nanoid id]
-    N --> O[Public URL /r/[id] + OG image]
-    L --> P[Lead capture after results -> POST /api/leads]
-    P --> Q[Resend email + Supabase leads table]
-    style J fill:#e1f5e1,stroke:#333
-    style N fill:#fff3e0,stroke:#333
-    style O fill:#e3f2fd,stroke:#333
+    A["Visitor lands on homepage"] --> B["Describe workload"]
+    B --> C["Manual form or AI intake"]
+    C --> D{"AI intake enabled?"}
+
+    D -->|Yes| E["POST /api/intake"]
+    E --> F["Rate limit and daily budget check"]
+    F --> G["LLM extraction"]
+    G --> H["Zod validation"]
+
+    H -->|Valid| I["Display extracted workload lines"]
+    H -->|Invalid or failed| J["Manual form fallback"]
+
+    D -->|No| J
+
+    I --> K["User reviews and edits workload"]
+    J --> K
+
+    K --> L["Calculate workload"]
+    L --> M["Deterministic cost engine"]
+
+    M --> N["Downgrade"]
+    N --> O["Routing"]
+    O --> P["Prompt caching"]
+    P --> Q["Batch processing"]
+    Q --> R["Committed capacity"]
+
+    R --> S["Results page"]
+    S --> T["Current and optimized spend"]
+    S --> U["Per-line breakdown and model options"]
+
+    S --> V["POST /api/reports"]
+    V --> W["Save report snapshot"]
+    W --> X["Public report page"]
+    X --> Y["Dynamic Open Graph image"]
+
+    S --> Z["Lead capture"]
+    Z --> AA["POST /api/leads"]
+    AA --> AB["Supabase and Resend"]
+
+    style M fill:#e1f5e1,stroke:#333
+    style W fill:#fff3e0,stroke:#333
+    style X fill:#e3f2fd,stroke:#333
 ```
 
-## Data flow: plain-English input to final report
+## Data flow
 
-1. **Input** — visitor types a workload description in the textarea on `/` (example pre-filled: support bot on GPT-4-class models, 40k chats/month, long system prompt, nightly tagging job).
-2. **AI intake (optional)** — `POST /api/intake` validates length (max 1500 chars), applies per-IP rate limiting (5/hour), checks the daily LLM budget reserve, calls the LLM provider with a 12s timeout and JSON mode, then Zod-validates the extraction against the intake schema. One repair attempt is allowed. Anything else returns `fallback: true` and the manual form keeps working.
-3. **Workload form** — extracted lines (or manually entered lines) render in the multi-line form with per-line model, task type, quality requirement, volume, tokens, prefix share, and batch share. Inferred fields get an "Inferred" badge. localStorage persists across reloads with a versioned key and Zod safe-parse fallback.
-4. **Cost engine** — `calculateWorkload` runs per line:
-   - **Current cost** = requests × (inputTokens × inputPrice + outputTokens × outputPrice) / 1e6, in integer micro-dollars.
-   - **Downgrade** — cheapest allowed model meeting the quality requirement for that task type; `must_stay_frontier` skips this lever.
-   - **Routing** — documented share of easy traffic to the provider's smallest model (varies by task type and quality; 0% for `must_stay_frontier`).
-   - **Caching** — repeated-prefix input share priced at the serving model's cache-read rate after steps 1-2; zero for providers without caching.
-   - **Batch** — batch-eligible share at the provider's batch rate; no stacking with cache unless docs confirm it.
-   - **Committed capacity** — flat 20% off remaining spend, applied last ("Meterline discount," labeled as an assumption).
-5. **Results** — headline current/optimized/annual numbers, per-line breakdown, top-3 model options, lever contribution chart, honest CTAs (under $50/month, over $1,000/month call CTA).
-6. **Report** — `POST /api/reports` saves the workload + engine snapshot + engine version with a nanoid(12) id. The public serializer strips email, company, role, spend band, and name. Public URL: `/r/[id]`.
-7. **Public page + OG** — `generateMetadata` sets title, description, canonical URL, Open Graph, and Twitter cards. `opengraph-image.tsx` renders a `next/og` ImageResponse with the annual savings figure.
-8. **Lead capture** — after results, email + optional company/role/spend band writes to the `leads` table (separate from reports) and sends a Resend confirmation. Honeypot field and per-IP rate limiting (5/hour) protect against abuse.
+1. **Input:** A visitor describes their LLM workload on the homepage. They can also enter workload information manually.
+2. **AI intake:** The application sends the description to `POST /api/intake`. The route checks input length, rate limits, and the daily LLM budget before calling the configured Gemini model.
+3. **Validation:** The returned JSON is validated using Zod. Invalid output or a failed request falls back to manual entry.
+4. **Workload review:** The user reviews and edits extracted values before calculation. The form supports multiple workload lines and persists its state in localStorage.
+5. **Cost calculation:** `calculateWorkload` calculates current and optimized spending using deterministic TypeScript logic and the model pricing catalogue.
+6. **Optimization:** The engine evaluates downgrade, routing, caching, batch processing, and committed capacity sequentially. Each lever operates on the remaining spend to avoid double counting.
+7. **Results:** The application displays current monthly cost, optimized monthly cost, annual savings, individual workload breakdowns, model alternatives, and optimization contributions.
+8. **Report generation:** `POST /api/reports` saves the report snapshot and generates a unique public report identifier.
+9. **Public report:** The report is accessible through `/r/{id}`. Personal lead information is excluded from the public report response. The page also generates Open Graph and Twitter metadata with a dynamic image.
+10. **Lead capture:** Users can optionally submit their email and other details after viewing their results. The lead API validates the submission and uses the configured database and email integrations.
 
 ## Why this stack
 
-- **Next.js App Router + TypeScript strict** — App Router route handlers and server components fit the report + API surface; strict TypeScript catches schema mismatches between the engine and the UI.
-- **Tailwind CSS** — utility-first styling keeps the results page screenshot-ready without a heavy component library.
-- **Zod** — single source of truth for workload, intake, and lead validation on both client and server.
-- **Vitest** — fast, dependency-light test runner for the deterministic engine and validation logic.
-- **Supabase Postgres (service role, server-side only)** — relational storage for reports, leads, rate-limit counters, and LLM usage reservations. The service-role key never reaches the browser.
-- **Resend** — transactional email for lead confirmations and report delivery.
-- **Render Web Service (Node)** — `npm ci && npm run build` / `npm start`, health check at `/api/health`, free tier eligible.
+- **Next.js App Router and TypeScript:** Used for the frontend, server-side API routes, public reports, and strict type checking.
+- **Tailwind CSS:** Used to build the interface without introducing a large UI dependency.
+- **Zod:** Used to validate workload input, AI output, and lead submissions.
+- **Vitest:** Used for testing the cost engine, schemas, and supporting logic.
+- **Supabase Postgres:** Used for persistent report and lead storage when the required environment variables are configured.
+- **Google Gemini:** Used for natural-language workload extraction. It is not responsible for calculating prices or savings.
+- **Resend:** Used for transactional email when configured.
+- **Render:** Used to deploy the production application.
 
 ## LLM cost and latency bounds
 
-- Intake is the only LLM call. It is gated by `LLM_ENABLED`, per-IP rate limits, and a hard daily cap (`DAILY_LLM_CAP_USD`, default $2.00, hard ceiling $5.00). Before each call the engine reserves the worst-case cost (max input + max_tokens at the configured model price).
-- Timeout is 12s; `max_tokens` is capped at 1200. A failed, timed-out, or capped call shows "AI intake is unavailable, fill in the form manually" — the manual form is fully deterministic and never calls an LLM.
-- Cost math is integer micro-dollar arithmetic with no external calls, so the results page and `/r/[id]` render in milliseconds.
+The LLM is only used during workload intake. The cost engine does not make LLM calls.
 
-## 10,000 reports per day
+Intake is controlled through the `LLM_ENABLED` setting, request rate limits, and a daily spending budget. The configured daily budget has a default of $2 and a hard maximum of $5.
 
-- The cost engine is pure in-memory arithmetic; rendering a report is cheap.
-- Report writes go to Supabase Postgres via the service role. At 10k/day that is ~0.12 writes/second, well within Supabase free-tier write limits.
-- Rate-limit counters default to in-memory; the async Supabase path (`rate_limits` table, `llm_usage` table) can be enabled by configuring `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
-- OG images use `next/og` on the Node runtime; each image is generated once per request and can be cached at the edge or CDN in front of Render.
-- Email via Resend is fire-and-forget; a failed send still stores the lead and shows a graceful message.
+Each request has a 12-second timeout and a maximum output token limit of 1,200. The application reserves the estimated maximum request cost before calling the provider.
+
+If the request fails, times out, or returns invalid output, the user can continue using the manual workload form.
+
+Cost calculations are local deterministic operations and do not require external API calls.
+
+## Scaling to 10,000 reports per day
+
+The cost engine is computationally lightweight because it performs local arithmetic rather than making external calls.
+
+At 10,000 reports per day, the average report creation rate is approximately 0.12 reports per second. Actual traffic will be uneven, so database capacity and connection pooling still need to be monitored.
+
+The main scaling considerations are:
+
+- Use persistent database-backed rate limiting rather than relying only on in-memory counters.
+- Configure appropriate database indexes for report identifiers and lead lookups.
+- Cache public report responses and generated OG images where possible.
+- Keep LLM intake behind strict rate and spending limits.
+- Move email delivery to a background queue if request volume increases.
+- Monitor Render resource usage and Supabase database capacity.
+
+The current application is designed as a lightweight first version. Scaling beyond this level would require load testing and monitoring rather than assuming that the existing free-tier infrastructure can handle every traffic pattern.
