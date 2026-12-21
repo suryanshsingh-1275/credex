@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { TopModelsTable } from "@/components/TopModelsTable";
 import { ShareReport } from "@/components/ShareReport";
 import { SavingsCTAs } from "@/components/SavingsCTAs";
@@ -10,10 +10,13 @@ import { calculateWorkload } from "@/lib/engine/calculate";
 import type { CalculationResult } from "@/lib/engine/types";
 import { loadWorkload } from "@/lib/workload-storage";
 
-const LeverChart = dynamic(() => import("@/components/LeverChart"), {
-  ssr: false,
-  loading: () => <p role="status">Loading chart…</p>,
-});
+const LeverChart = dynamic(
+  () => import("@/components/LeverChart").then((mod) => mod.LeverChart),
+  {
+    ssr: false,
+    loading: () => <p role="status">Loading chart…</p>,
+  },
+);
 
 function dollars(micros: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -24,11 +27,10 @@ function dollars(micros: number): string {
 }
 
 export default function ResultsPage() {
-  const [result, setResult] = useState<CalculationResult | null>(null);
-
-  useEffect(() => {
-    setResult(calculateWorkload(loadWorkload().lines));
-  }, []);
+  const [result] = useState<CalculationResult | null>(() =>
+    typeof window !== "undefined" ? calculateWorkload(loadWorkload().lines) : null,
+  );
+  const [share, setShare] = useState<{ id?: string; url?: string }>({});
 
   if (!result) {
     return (
@@ -102,8 +104,8 @@ export default function ResultsPage() {
 
       <LeverChart result={result} />
       <TopModelsTable result={result} />
-      <ShareReport result={result} />
-      <SavingsCTAs result={result} />
+      <ShareReport result={result} onCreated={(id, url) => setShare({ id, url })} />
+      <SavingsCTAs result={result} reportId={share.id} reportUrl={share.url} />
 
       <p className="mt-8 text-sm text-gray-600">
         Engine version {result.engineVersion}. This is an estimate from list prices and

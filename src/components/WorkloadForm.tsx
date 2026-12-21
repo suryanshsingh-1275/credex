@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { models } from "@/data/models";
 import { calculateWorkload } from "@/lib/engine/calculate";
 import { estimateCostMicros } from "@/lib/engine/levers";
 import type { CalculationResult } from "@/lib/engine/types";
 import { loadWorkload, saveWorkload } from "@/lib/workload-storage";
+import type { IntakeLine } from "@/lib/schemas/intake";
 import {
   presets,
   workloadSchema,
@@ -62,6 +63,7 @@ function NumberField({
   max,
   step,
   error,
+  inferred,
 }: {
   id: string;
   label: string;
@@ -71,11 +73,17 @@ function NumberField({
   max: number;
   step: number;
   error?: string;
+  inferred?: boolean;
 }) {
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
+        {inferred ? (
+          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-950">
+            Inferred
+          </span>
+        ) : null}
       </label>
       <input
         id={id}
@@ -105,6 +113,7 @@ function SelectField({
   onChange,
   children,
   error,
+  inferred,
 }: {
   id: string;
   label: string;
@@ -112,11 +121,17 @@ function SelectField({
   onChange: (value: string) => void;
   children: ReactNode;
   error?: string;
+  inferred?: boolean;
 }) {
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
+        {inferred ? (
+          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-950">
+            Inferred
+          </span>
+        ) : null}
       </label>
       <select
         id={id}
@@ -138,20 +153,34 @@ function SelectField({
 }
 
 export function WorkloadForm() {
-  const [workload, setWorkload] = useState<Workload>(presets["support bot"]);
+  const router = useRouter();
+  const [workload, setWorkload] = useState<Workload>(() =>
+    typeof window !== "undefined" ? loadWorkload() : presets["support bot"],
+  );
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [loaded, setLoaded] = useState(false);
+  const [inferred, setInferred] = useState<Array<IntakeLine["inferred"] | undefined>>([]);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    setWorkload(loadWorkload());
-    setLoaded(true);
-  }, []);
+    saveWorkload(workload);
+  }, [workload]);
 
   useEffect(() => {
-    if (loaded) saveWorkload(workload);
-  }, [workload, loaded]);
+    function onExtracted(event: Event) {
+      const detail = (event as CustomEvent).detail as {
+        workload: Workload;
+        inferred?: Array<IntakeLine["inferred"]>;
+      };
+      if (!detail?.workload) return;
+      setWorkload(detail.workload);
+      setInferred(detail.inferred ?? []);
+      setResult(null);
+      setErrors({});
+    }
+    window.addEventListener("spendtrim:workload", onExtracted);
+    return () => window.removeEventListener("spendtrim:workload", onExtracted);
+  }, []);
 
   function updateLine(index: number, patch: Partial<WorkloadLine>) {
     setWorkload((current) => ({
@@ -194,7 +223,9 @@ export function WorkloadForm() {
       return;
     }
     setErrors({});
+    saveWorkload(parsed.data);
     setResult(calculateWorkload(parsed.data.lines));
+    router.push("/results");
   }
 
   const errorFor = (lineIndex: number, field: keyof WorkloadLine) =>
@@ -202,6 +233,7 @@ export function WorkloadForm() {
 
   return (
     <form
+      id="workload-form"
       ref={formRef}
       onSubmit={handleCalculate}
       noValidate
@@ -237,6 +269,12 @@ export function WorkloadForm() {
           className="space-y-4 rounded-lg border border-gray-200 p-4"
         >
           <legend className="text-lg font-semibold">Line {lineIndex + 1}</legend>
+          {inferred[lineIndex] ? (
+            <p className="text-sm text-amber-950">
+              Fields marked <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold">Inferred</span>{" "}
+              came from AI intake. Edit anything before you calculate.
+            </p>
+          ) : null}
           <div className="grid gap-4 md:grid-cols-2">
             <SelectField
               id={`model-${lineIndex}`}
@@ -244,6 +282,7 @@ export function WorkloadForm() {
               value={line.modelId}
               onChange={(value) => updateLine(lineIndex, { modelId: value })}
               error={errorFor(lineIndex, "modelId")}
+              inferred={inferred[lineIndex]?.modelId}
             >
               {models.map((model) => (
                 <option key={model.id} value={model.id}>
@@ -260,6 +299,7 @@ export function WorkloadForm() {
                 updateLine(lineIndex, { taskType: value as WorkloadLine["taskType"] })
               }
               error={errorFor(lineIndex, "taskType")}
+              inferred={inferred[lineIndex]?.taskType}
             >
               {(Object.keys(taskLabels) as WorkloadLine["taskType"][]).map((taskType) => (
                 <option key={taskType} value={taskType}>
@@ -278,6 +318,7 @@ export function WorkloadForm() {
                 })
               }
               error={errorFor(lineIndex, "qualityRequirement")}
+              inferred={inferred[lineIndex]?.qualityRequirement}
             >
               {(Object.keys(qualityLabels) as WorkloadLine["qualityRequirement"][]).map(
                 (quality) => (
@@ -297,6 +338,7 @@ export function WorkloadForm() {
               max={100_000_000}
               step={1}
               error={errorFor(lineIndex, "requestsMonth")}
+              inferred={inferred[lineIndex]?.requestsMonth}
             />
 
             <NumberField
@@ -308,6 +350,7 @@ export function WorkloadForm() {
               max={10_000_000}
               step={1}
               error={errorFor(lineIndex, "avgInputTokens")}
+              inferred={inferred[lineIndex]?.avgInputTokens}
             />
 
             <NumberField
@@ -319,6 +362,7 @@ export function WorkloadForm() {
               max={100_000}
               step={1}
               error={errorFor(lineIndex, "avgOutputTokens")}
+              inferred={inferred[lineIndex]?.avgOutputTokens}
             />
 
             <NumberField
@@ -330,6 +374,7 @@ export function WorkloadForm() {
               max={100}
               step={1}
               error={errorFor(lineIndex, "repeatedPrefixShare")}
+              inferred={inferred[lineIndex]?.repeatedPrefixShare}
             />
 
             <NumberField
@@ -341,6 +386,7 @@ export function WorkloadForm() {
               max={100}
               step={1}
               error={errorFor(lineIndex, "batchEligibleShare")}
+              inferred={inferred[lineIndex]?.batchEligibleShare}
             />
           </div>
           <div className="flex items-center justify-between">

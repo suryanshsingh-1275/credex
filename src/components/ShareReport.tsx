@@ -3,7 +3,13 @@
 import { useState } from "react";
 import type { CalculationResult } from "@/lib/engine/types";
 
-export function ShareReport({ result }: { result: CalculationResult }) {
+export function ShareReport({
+  result,
+  onCreated,
+}: {
+  result: CalculationResult;
+  onCreated?: (id: string, url: string) => void;
+}) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
@@ -18,7 +24,7 @@ export function ShareReport({ result }: { result: CalculationResult }) {
         body: JSON.stringify({ lines: result.lines.map((line) => line.line) }),
       });
       const payload = (await response.json().catch(() => null)) as
-        | { url?: string; error?: string }
+        | { id?: string; url?: string; error?: string }
         | null;
 
       if (!response.ok || !payload?.url) {
@@ -27,6 +33,7 @@ export function ShareReport({ result }: { result: CalculationResult }) {
 
       setUrl(payload.url);
       setStatus("success");
+      if (payload.id) onCreated?.(payload.id, payload.url);
     } catch {
       setStatus("error");
       setError("The report could not be shared. Please try again.");

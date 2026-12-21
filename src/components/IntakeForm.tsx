@@ -1,16 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { intakeToWorkload } from "@/lib/intake-workload";
+import type { IntakeLine } from "@/lib/schemas/intake";
 import { saveWorkload } from "@/lib/workload-storage";
 
-interface IntakeLinePreview {
-  modelId: string;
-  taskType: string;
-  requestsMonth: number;
-  inferred: Record<string, boolean>;
-}
+type IntakeLinePreview = IntakeLine;
 
 interface IntakeSuccess {
   ok: true;
@@ -33,7 +28,6 @@ function hasInferredValues(line: IntakeLinePreview): boolean {
 }
 
 export function IntakeForm() {
-  const router = useRouter();
   const [text, setText] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [response, setResponse] = useState<IntakeResponse | null>(null);
@@ -56,7 +50,8 @@ export function IntakeForm() {
       if (!apiResponse.ok || !payload.ok) {
         setStatus("error");
         setMessage(
-          payload.message ?? "AI intake is unavailable. Fill in the form manually.",
+          (!payload.ok ? payload.message : undefined) ??
+            "AI intake is unavailable. Fill in the form manually.",
         );
         return;
       }
@@ -71,8 +66,14 @@ export function IntakeForm() {
 
   function useExtracted() {
     if (!response || !response.ok) return;
-    saveWorkload(intakeToWorkload(response.lines));
-    router.push("/results");
+    const workload = intakeToWorkload(response.lines);
+    saveWorkload(workload);
+    window.dispatchEvent(
+      new CustomEvent("spendtrim:workload", {
+        detail: { workload, inferred: response.lines.map((line) => line.inferred) },
+      }),
+    );
+    document.getElementById("workload-form")?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
@@ -93,7 +94,7 @@ export function IntakeForm() {
             maxLength={1500}
             rows={4}
             required
-            placeholder="We run 40k support chats a month on a 4k-token model, with repeated system prompts and some nightly tagging that can wait for batch."
+            placeholder="We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."
             className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
           />
         </label>
@@ -109,7 +110,7 @@ export function IntakeForm() {
         </div>
       </form>
 
-      {status === "success" && response ? (
+      {status === "success" && response && response.ok ? (
         <div className="space-y-3 rounded-lg bg-gray-50 p-4">
           <p role="status" className="text-sm text-gray-800">
             {response.summary ?? "Here is what I found."}
@@ -122,7 +123,12 @@ export function IntakeForm() {
                   {line.requestsMonth.toLocaleString("en-US")} requests/month
                 </p>
                 {hasInferredValues(line) ? (
-                  <p className="text-amber-900">Some values were estimated by the model.</p>
+                  <p className="text-amber-950">
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold">
+                      Inferred
+                    </span>{" "}
+                    Some fields were estimated. Review them below before you calculate.
+                  </p>
                 ) : null}
               </li>
             ))}
@@ -133,7 +139,7 @@ export function IntakeForm() {
               onClick={useExtracted}
               className="rounded-md bg-gray-900 px-4 py-2 text-white"
             >
-              Use these lines and calculate
+              Put these lines in the form
             </button>
             <button
               type="button"

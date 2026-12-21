@@ -3,14 +3,16 @@ import { NextResponse } from "next/server";
 import { calculateWorkload } from "@/lib/engine/calculate";
 import { createReport } from "@/lib/reports";
 import { workloadLineSchema } from "@/lib/schemas/workload";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync, LIMITS } from "@/lib/security/rateLimit";
 
 const bodySchema = z.object({
   lines: z.array(workloadLineSchema).min(1).max(10),
 });
 
+export const runtime = "nodejs";
+
 export async function POST(request: Request) {
-  const limit = checkRateLimit(request, { windowMs: 60 * 60 * 1000, max: 10 }, "reports");
+  const limit = await checkRateLimitAsync(request, LIMITS.reports, "reports");
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many reports created. Try again later." },

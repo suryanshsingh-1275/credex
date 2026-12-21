@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: spendtrim
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: LLM_PROVIDER
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_ENABLED
+        sync: false
+      - key: DAILY_LLM_CAP_USD
+        value: "2.00"
+      - key: LLM_CALL_RESERVE_USD
+        value: "0.01"
+      - key: IP_HASH_SALT
+        generateValue: true

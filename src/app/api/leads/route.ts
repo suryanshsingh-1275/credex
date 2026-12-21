@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { leadSchema, saveLead } from "@/lib/leads";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync, LIMITS } from "@/lib/security/rateLimit";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -11,10 +13,10 @@ export async function POST(request: Request) {
   }
 
   if (parsed.data.honeypot) {
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, emailSent: true });
   }
 
-  const limit = checkRateLimit(request, { windowMs: 60 * 60 * 1000, max: 5 }, "leads");
+  const limit = await checkRateLimitAsync(request, LIMITS.leads, "leads");
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many signups. Please try again later." },
@@ -32,5 +34,11 @@ export async function POST(request: Request) {
     });
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true,
+    emailSent: result.emailSent,
+    message: result.emailSent
+      ? undefined
+      : "Saved. We could not send the email just now; your report link still works.",
+  });
 }
