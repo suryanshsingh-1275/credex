@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     "Describe your LLM workload and get a plain-English cost breakdown and realistic savings estimate.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
