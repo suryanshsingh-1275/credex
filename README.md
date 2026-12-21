@@ -39,9 +39,9 @@ npm test
 | SUPABASE_SERVICE_ROLE_KEY | no | — | Supabase admin key (server-side only) |
 | RESEND_API_KEY | no | — | Transactional email for lead confirmations |
 | EMAIL_FROM | no | Spendtrim <reports@spendtrim.app> | From address for Resend |
-| LLM_PROVIDER | no | openai | LLM provider for plain-English intake |
+| LLM_PROVIDER | no | gemini | LLM provider for plain-English intake (`gemini`, `openai`, `anthropic`) |
 | LLM_API_KEY | no | — | LLM API key |
-| LLM_MODEL | no | gpt-4o-mini | LLM model for intake extraction |
+| LLM_MODEL | no | gemini-2.0-flash | LLM model for intake extraction (free tier, $0) |
 | LLM_ENABLED | no | true | Set false to disable AI intake entirely |
 | DAILY_LLM_CAP_USD | no | 2.00 | Hard daily cap on LLM spend (max $5/day) |
 | IP_HASH_SALT | no | change-me-in-production | Salt for hashing client IPs before rate limits |
