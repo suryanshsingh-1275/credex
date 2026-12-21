@@ -45,22 +45,28 @@ function publicLine(line: LineResult) {
 }
 
 export function toPublicReport(result: CalculationResult): CalculationResult {
-  const cleaned = stripRecord(result) as CalculationResult;
+  const cleaned = stripRecord(result) as unknown as CalculationResult;
   return {
     ...cleaned,
-    lines: result.lines.map((line) => ({
-      ...line,
-      line: {
-        modelId: line.line.modelId,
-        taskType: line.line.taskType,
-        qualityRequirement: line.line.qualityRequirement,
-        requestsMonth: line.line.requestsMonth,
-        avgInputTokens: line.line.avgInputTokens,
-        avgOutputTokens: line.line.avgOutputTokens,
-        repeatedPrefixShare: line.line.repeatedPrefixShare,
-        batchEligibleShare: line.line.batchEligibleShare,
-      },
-    })),
+    lines: cleaned.lines.map((line) => {
+      const { email, company, ...rest } = line as LineResult & {
+        email?: string;
+        company?: string;
+      };
+      return {
+        ...rest,
+        line: {
+          modelId: line.line.modelId,
+          taskType: line.line.taskType,
+          qualityRequirement: line.line.qualityRequirement,
+          requestsMonth: line.line.requestsMonth,
+          avgInputTokens: line.line.avgInputTokens,
+          avgOutputTokens: line.line.avgOutputTokens,
+          repeatedPrefixShare: line.line.repeatedPrefixShare,
+          batchEligibleShare: line.line.batchEligibleShare,
+        },
+      };
+    }),
   };
 }
 

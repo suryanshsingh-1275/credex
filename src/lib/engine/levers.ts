@@ -32,6 +32,8 @@ export function chooseDowngrade(
   const allowed = getAllowedModels(line.taskType, line.qualityRequirement);
   if (allowed.length === 0) return { model: baseModel, changed: false };
 
+  const baseCost = estimateCostMicros(baseModel, line);
+
   let cheapest: ModelPrice | null = null;
   let cheapestCost = Number.POSITIVE_INFINITY;
   for (const modelId of allowed) {
@@ -43,7 +45,7 @@ export function chooseDowngrade(
       cheapestCost = cost;
     }
   }
-  if (!cheapest || cheapest.id === baseModel.id) {
+  if (!cheapest || cheapest.id === baseModel.id || cheapestCost >= baseCost) {
     return { model: baseModel, changed: false };
   }
   return { model: cheapest, changed: true };

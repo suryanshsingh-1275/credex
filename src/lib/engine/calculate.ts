@@ -118,7 +118,6 @@ export function calculateWorkload(lines: WorkloadLine[]): CalculationResult {
 
     const remaining = portions.reduce((sum, portion) => sum + portion.costMicros, 0);
     const commitmentSavings = round(remaining * 0.2);
-    const optimizedMicros = remaining - commitmentSavings;
     levers.push({
       lever: "committed",
       savingsMicros: commitmentSavings,
