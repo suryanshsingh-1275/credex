@@ -20,14 +20,38 @@
 
 ## Day 6 — 2026-12-21
 
-**Hours worked:** 2.5
+**Hours worked:** 2.5 hours initially, followed by deployment and documentation updates.
 
-**Shipped today:** Rewired all API routes to use the new security modules (per-IP hashed rate limiting via `src/lib/security/rateLimit.ts`, daily LLM budget reservation via `src/lib/llm/budget.ts`, Supabase-backed client via `src/lib/db/client.ts`, PII-stripped public report serializer via `src/lib/db/public-report.ts`, Resend email via `src/lib/email/report.ts`). Wired `ShareReport` and `ShareButtons` onto the results page with copy-link and share-to-X. Added `src/app/r/[id]/opengraph-image.tsx` dynamic OG image and `not-found.tsx` for missing report IDs. Added `/api/health` health check and `render.yaml` blueprint. Wrote all required root docs: README, ARCHITECTURE (Mermaid diagram + data flow), GTM, UNIT_ECONOMICS, METRICS, RETRO (with Kilo Code disclosure), and updated BUILD_LOG. Pushed commits 21-24.
+**Shipped today:**
 
-**Learned:** The working tree had accumulated CRLF line-ending changes on Windows; every commit produced LF→CRLF warnings. The untracked `Web Dev Assignment 2026 Credex.pdf` is outside the repo and was not added. The `src/lib/ai-budget.ts` (simple in-memory) and `src/lib/rate-limit.ts` (simple in-memory) legacy modules remain alongside the new `src/lib/llm/budget.ts` and `src/lib/security/rateLimit.ts` modules; the API routes now use the security modules exclusively.
+Completed the main application flow, including the workload intake, deterministic cost calculation, optimization results, public reports, and lead capture. Added security modules for request rate limiting, daily LLM budget reservations, public report serialization, and email integration.
 
-**Stuck on:** No live deployment yet—Suryansh must create the Render service and paste env vars. Lighthouse scores not yet recorded. No validation (lint/typecheck/tests/build) was run during this session per earlier constraints; the tree should be verified before declaring done.
+Connected the results page to the report-sharing functionality and added copy-link and share-to-X actions. Added dynamic Open Graph images and a health-check endpoint. Configured the application for deployment on Render.
 
-**Tomorrow:** Run lint, typecheck, tests, and build; fix any errors; deploy to Render; record Lighthouse mobile scores; finalize README with deployed URL and screenshots.
+Deployed Spendtrim successfully:
 
-**Assumptions:** Hours worked on Day 6 are 2.5 hours as reported by Suryansh. No backdating. All commits use real timestamps. `.env*` is gitignored; only `.env.example` is committed. Supabase, Resend, and LLM credentials remain unset; those code paths are present but not live until Suryansh provides values.
+https://credex-eaaz.onrender.com
+
+Added screenshots of the landing page, workload input, and optimization results to the repository. Updated the README with the GitHub repository, live application, screenshots, and demo video.
+
+**Learned:**
+
+I learned more about how Next.js route handlers, dynamic metadata, and Open Graph image generation work together. I also understood why the public report API needs to return a separate sanitized representation rather than exposing the complete stored report.
+
+Another important learning was the difference between having an integration implemented in code and having it fully configured with production credentials.
+
+**Stuck on:**
+
+The application is deployed, but some integrations depend on environment variables and external service configuration. Lighthouse scores and production load testing also need to be recorded separately.
+
+**Next steps:**
+
+Verify the production application, run the complete test suite, check the CI workflow, review the model pricing catalogue, and record Lighthouse mobile scores.
+
+**Progress:**
+
+Completed the main application features, cost engine, optimization strategies, AI intake, public report flow, lead capture, security modules, documentation, Render deployment, and screenshot capture. The repository contains the project documentation and CI workflow.
+
+**Validation status:**
+
+Only report lint, typecheck, tests, and production build as passing after actually running them. A successful deployment alone does not prove that every validation check is green.
