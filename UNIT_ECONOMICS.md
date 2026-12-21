@@ -1,39 +1,79 @@
 # UNIT_ECONOMICS.md
 
-## Customer value and margin assumptions
+## Customer value and revenue assumptions
 
-- A qualified report shows savings over $1,000/month. The customer pays Meterline a share of recovered spend (assumed 10% monthly retainer on verified savings).
-- Average qualified customer: $2,000/month identified savings → $200/month Meterline fee → $2,400/year ACV.
-- Gross margin assumption: 85% (Resend email ~$0.0001 per lead, Supabase free tier, Render free tier, no sales staff).
+Spendtrim is designed to identify potential savings for businesses that use LLM APIs. The business model assumes that a qualified customer can be referred to Meterline for further evaluation and that revenue may be generated through a share of verified savings.
 
-## CAC per channel from GTM
+For this initial model, I am using the following assumptions:
 
-All channels are unpaid, so direct CAC is $0 in ad spend. Time cost is the only input:
+- Average identified monthly savings: $2,000
+- Assumed monthly fee: 10% of verified savings
+- Estimated monthly revenue per customer: $200
+- Estimated annual revenue per customer: $2,400
 
-- X / Twitter: 2 hours/week posting → $0 media cost.
-- Hacker News: 1 launch post + 1 repost → $0.
-- Discords / Slacks: 3 hours/week community participation → $0.
-- Newsletter replies: 1 hour/week → $0.
+These are planning assumptions rather than confirmed customer contracts.
 
-Blended CAC (time valued at $50/hour, 6 hours/week over 4 weeks = 24 hours → $1,200 / 100 users): **$12/user**.
+## Customer acquisition cost
 
-## Required report-to-call-to-paying conversion
+The initial acquisition strategy focuses on organic channels instead of paid advertising.
 
-To reach 42 paying customers ($1M ARR ÷ $2,400 ACV):
+Potential channels include:
 
-- 100 reports → 15 calls booked (15% report-to-call, from good week-1 numbers)
-- 15 calls → 4 paying customers (27% call-to-paying)
-- To get 42 paying customers: 42 ÷ 0.27 ≈ 155 calls → 155 ÷ 0.15 ≈ 1,033 reports
+- X / Twitter
+- Hacker News
+- Developer communities on Discord and Slack
+- Relevant AI engineering communities
+- Newsletter discussions and technical content
 
-## Path to $1M ARR in 18 months
+The direct advertising cost for these channels is assumed to be zero.
 
-Months 1–6: reach 1,000 cumulative reports, ~40 calls, ~10 paying customers ($24K ARR).
-Months 7–12: scale to 5,000 reports, ~200 calls, ~50 paying customers ($120K ARR).
-Months 13–18: scale to 20,000 reports, ~600 calls, ~160 paying customers (~$384K ARR) plus expansion revenue from committed-capacity referrals.
+For planning purposes, I estimate approximately six hours per week spent on outreach and content distribution over four weeks.
 
-What must be true:
-- Retention: 70%+ of paying customers renew month 2.
-- Average savings per customer stays above $1,000/month so the 10% fee is defensible.
-- The Meterline call CTA converts high-savings visitors at above 20%.
+At an assumed value of $50 per hour:
 
-If report-to-call conversion falls below 8% or call-to-paying below 15%, the $1M ARR target in 18 months is not reachable without a paid channel or a higher ACV.
+24 hours × $50 = $1,200
+
+If these activities generate 100 users, the estimated time-based acquisition cost is:
+
+$1,200 ÷ 100 = $12 per user.
+
+This is an estimate and does not represent measured acquisition performance.
+
+## Conversion assumptions
+
+For an initial funnel model:
+
+- 100 generated reports
+- 15 calls booked
+- 4 paying customers
+
+This represents an assumed 15% report-to-call conversion and approximately 27% call-to-customer conversion.
+
+At $2,400 annual revenue per customer, four customers represent $9,600 in annual recurring revenue.
+
+## Path to $1M ARR
+
+At an estimated annual revenue of $2,400 per customer:
+
+$1,000,000 ÷ $2,400 = approximately 417 customers.
+
+Using the assumed conversion rates:
+
+- 417 paying customers require approximately 1,545 calls.
+- At a 15% report-to-call conversion, this requires approximately 10,300 reports.
+
+The original smaller funnel of approximately 1,033 reports and 155 calls would produce around 42 customers, or approximately $100,800 ARR.
+
+This distinction is important because the $1M ARR target requires a significantly larger acquisition funnel.
+
+## What must be true
+
+For these assumptions to work:
+
+- Customers must consistently identify meaningful savings.
+- The savings must be verified rather than based only on estimates.
+- The conversion rate from reports to qualified calls must remain healthy.
+- Customers must continue receiving value after the initial optimization.
+- The assumed revenue share must be accepted by the partner and customers.
+
+These figures are an initial business model. Actual pricing, customer acquisition costs, conversion rates, and retention would need to be measured after launch.months is not reachable without a paid channel or a higher ACV.
