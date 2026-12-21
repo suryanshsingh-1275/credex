@@ -2,6 +2,13 @@ import { models, type ModelPrice } from "@/data/models";
 import { getAllowedModels, type QualityRequirement, type TaskType } from "@/data/tiers";
 import type { WorkloadLine } from "@/lib/schemas/workload";
 
+function getModel(modelId: string): ModelPrice | undefined {
+  return models.find((m) => m.id === modelId);
+}
+
+// Prices are USD per 1M tokens. Monthly dollars = requests * (in*inPrice + out*outPrice) / 1e6.
+// Micro-dollars = dollars * 1e6, so the /1e6 and *1e6 cancel:
+// micros = requests * inTokens * inputPer1M + requests * outTokens * outputPer1M.
 export function estimateCostMicros(model: ModelPrice, line: WorkloadLine): number {
   return Math.round(
     line.requestsMonth * line.avgInputTokens * model.inputPer1M +
@@ -93,7 +100,9 @@ export function cachingSavingsFor(
 export function batchSavingsFor(
   costMicros: number,
   discount: number | null,
+  eligibleShare = 1,
 ): number {
   if (discount == null || discount <= 0) return 0;
-  return Math.round(costMicros * discount);
+  const share = Math.min(1, Math.max(0, eligibleShare));
+  return Math.round(costMicros * share * discount);
 }

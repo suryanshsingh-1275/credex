@@ -10,6 +10,22 @@ import {
 import { buildReason, buildTopModels } from "@/lib/engine/recommend";
 import type { WorkloadLine } from "@/lib/schemas/workload";
 
+// Lever order (waterfall so contributions sum to total savings, no double-count):
+// 1. Downgrade: pick the cheapest catalog model whose MODEL_TIERS placement meets
+//    this line's quality requirement. must_stay_frontier never downgrades. The
+//    chosen model is the BASE for later levers.
+// 2. Routing: split easy traffic to that provider's smallest model. Default
+//    shares live in routingShareFor (0% if frontier or already smallest).
+// 3. Prompt caching: apply to the repeated-prefix share of INPUT tokens using
+//    the cache price of the models that actually serve traffic after 1-2.
+//    Never use the replaced model's cache price.
+// 4. Batch: apply the provider's published batch discount only to the
+//    batch-eligible share of remaining spend. We do not stack an extra cache
+//    discount on the same tokens: cache is applied first, then batch on what
+//    is left. Official pages we fetched did not confirm stacking cache+batch
+//    on one request, so we refuse to invent a stacked rate.
+// 5. Committed capacity: flat 20% Meterline discount on remaining list spend.
+
 interface Portion {
   model: ModelPrice;
   fraction: number;
@@ -28,7 +44,7 @@ export function calculateWorkload(lines: WorkloadLine[]): CalculationResult {
     const baseModel = requireModel(line.modelId);
     const downgrade = chooseDowngrade(line, baseModel);
     const model = downgrade.model;
-    let cost = downgrade.changed ? estimateCostMicros(model, line) : currentMicros;
+    const cost = downgrade.changed ? estimateCostMicros(model, line) : currentMicros;
 
     const levers: LeverContribution[] = [];
     if (downgrade.changed) {
@@ -81,10 +97,12 @@ export function calculateWorkload(lines: WorkloadLine[]): CalculationResult {
       });
     }
 
+    const batchShare = Math.min(1, Math.max(0, line.batchEligibleShare / 100));
     let batchSavings = 0;
     for (const portion of portions) {
       if (portion.model.batchDiscount == null || portion.model.batchDiscount <= 0) continue;
-      const saving = round(portion.costMicros * portion.model.batchDiscount);
+      if (batchShare <= 0) continue;
+      const saving = round(portion.costMicros * batchShare * portion.model.batchDiscount);
       if (saving > 0) {
         portion.costMicros -= saving;
         batchSavings += saving;
@@ -94,8 +112,7 @@ export function calculateWorkload(lines: WorkloadLine[]): CalculationResult {
       levers.push({
         lever: "batch",
         savingsMicros: batchSavings,
-        description:
-          "Applied the provider's batch price to the batch-eligible share; caching and batch are not stacked on the same tokens.",
+        description: `Applied the provider's batch price to ${line.batchEligibleShare}% of remaining spend after caching; cache and batch are not stacked on the same tokens.`,
       });
     }
 

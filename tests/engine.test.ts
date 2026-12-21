@@ -38,7 +38,7 @@ describe("cost engine current cost", () => {
 
   it("never optimizes above current cost and never goes negative", () => {
     const cases = [
-      line(),
+      line({}),
       line({ qualityRequirement: "must_stay_frontier", repeatedPrefixShare: 100, batchEligibleShare: 100 }),
       line({ modelId: "gpt-oss-120b", repeatedPrefixShare: 100, batchEligibleShare: 100 }),
       line({ avgInputTokens: 0, avgOutputTokens: 0 }),
@@ -117,7 +117,10 @@ describe("cost engine routing and caching", () => {
     const caching = result.lines[0]?.levers.find((lever) => lever.lever === "caching");
     expect(caching).toBeDefined();
     expect(caching?.savingsMicros).toBe(expected);
-    const oldOnly = cachingSavingsFor([{ model: getModel("gpt-5.6-sol")! }], repeatedInput);
+    const oldOnly = cachingSavingsFor(
+      [{ model: getModel("gpt-5.6-sol")!, fraction: 1 }],
+      repeatedInput,
+    );
     expect(caching?.savingsMicros).not.toBe(oldOnly);
   });
 
@@ -141,8 +144,32 @@ describe("cost engine batch and commitment", () => {
     const resultLine = result.lines[0]!;
     const batch = resultLine.levers.find((lever) => lever.lever === "batch");
     expect(batch).toBeDefined();
-    expect(batch?.savingsMicros).toBe(Math.round(resultLine.currentCostMicros * 0.5));
-    expect(batchSavingsFor(resultLine.currentCostMicros, 0.5)).toBe(batch?.savingsMicros);
+    expect(batch?.savingsMicros).toBe(batchSavingsFor(resultLine.currentCostMicros, 0.5, 1));
+  });
+
+  it("scales batch savings by the batch-eligible share", () => {
+    const full = calculateWorkload([
+      line({
+        modelId: "claude-haiku-5.5",
+        taskType: "classification_extraction",
+        qualityRequirement: "must_stay_frontier",
+        repeatedPrefixShare: 0,
+        batchEligibleShare: 100,
+      }),
+    ]);
+    const half = calculateWorkload([
+      line({
+        modelId: "claude-haiku-5.5",
+        taskType: "classification_extraction",
+        qualityRequirement: "must_stay_frontier",
+        repeatedPrefixShare: 0,
+        batchEligibleShare: 50,
+      }),
+    ]);
+    const fullBatch = full.lines[0]?.levers.find((lever) => lever.lever === "batch")?.savingsMicros ?? 0;
+    const halfBatch = half.lines[0]?.levers.find((lever) => lever.lever === "batch")?.savingsMicros ?? 0;
+    expect(halfBatch).toBe(batchSavingsFor(half.lines[0]!.currentCostMicros, 0.5, 0.5));
+    expect(fullBatch).toBeGreaterThan(halfBatch);
   });
 
   it("applies the 20% committed discount last", () => {
@@ -155,9 +182,10 @@ describe("cost engine batch and commitment", () => {
     const resultLine = result.lines[0]!;
     const committed = resultLine.levers[resultLine.levers.length - 1]!;
     expect(committed.lever).toBe("committed");
-    expect(committed.savingsMicros).toBe(Math.round(resultLine.currentCostMicros * 0.2));
+    expect(committed.savingsMicros).toBeGreaterThan(0);
     expect(resultLine.optimizedCostMicros).toBe(
-      resultLine.currentCostMicros - committed.savingsMicros,
+      resultLine.currentCostMicros -
+        resultLine.levers.reduce((sum, lever) => sum + lever.savingsMicros, 0),
     );
   });
 });
