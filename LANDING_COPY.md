@@ -1,37 +1,68 @@
-# LANDING_COPY.md
+# Spendtrim — Landing Page Copy
 
-Keep `src/app/page.tsx` in sync with this file.
+## Hero section
 
-## Hero headline (10 words or fewer)
+### Make your LLM workload cost less.
 
-See what your LLM bill should cost
+Understand what your AI workload costs across providers and discover practical ways to reduce unnecessary LLM spending.
 
-Word count: 8.
+Describe your workload, review the extracted assumptions, and compare cost-saving opportunities.
 
-## Subheadline (25 words or fewer)
+**Primary CTA:** Analyze my workload
 
-Describe your stack. Get a defensible breakdown and a shareable savings report.
+**Supporting text:** No account required. Start with an estimate.
 
-Word count: 13.
+## How it works
 
-## Primary CTA
+### 1. Describe your workload
+Enter a description of your AI application or workload. Spendtrim extracts relevant details such as request volume, input tokens, output tokens, and task requirements.
 
-Calculate my savings
+### 2. Review the assumptions
+Check and edit the extracted values before calculating. You remain in control of the workload being evaluated.
 
-## Social proof (MOCKED)
+### 3. Compare optimization opportunities
+View estimated costs across supported providers and see how model selection, routing, caching, batching, and committed capacity assumptions can affect spending.
 
-Labeled MOCKED on the landing page. Placeholder only:
+## Feature sections
 
-> “We thought we were already on the cheap model.” — placeholder quote. Real quotes will replace this after interviews. No testimonials are invented.
+### Compare providers
+Evaluate supported models and providers using a consistent workload estimate.
 
-## FAQ
+### Find practical savings
+Explore possible cost reductions through model downgrades, routing, caching, batching, and committed-capacity pricing assumptions.
 
-1. **Is my data stored?** The form lives in your browser until you save a report. A public report stores models, volumes, and savings only. Email and company go to a separate leads table and never appear on the share URL.
+### Share your results
+Generate a public report link so you can review or share an estimate.
 
-2. **How accurate is this?** Current cost uses published per-token list prices checked 2026-12-20. Savings are a sequential waterfall. The 20% Meterline committed-capacity discount is an assumption, labeled as such. We do not invent prices or stack undocumented cache+batch rates.
+## Social proof
 
-3. **Do I need an account?** No. Email is asked only after you see results.
+**Illustrative example — not a customer testimonial**
 
-4. **What if AI intake fails?** Fill in the form manually. The calculator is deterministic and works with LLM_ENABLED=false.
+A sample workload comparison showing how a lower-cost model and caching assumptions can change estimated monthly spending.
 
-5. **Who is this for?** Engineers and founders who own an LLM API bill and have not revisited model choice, caching, or batch since launch.
+No customer results or endorsements are claimed here.
+
+## Frequently asked questions
+
+### Is Spendtrim free?
+The current Spendtrim experience is available without a login. Future paid features may be considered after validating demand.
+
+### Does Spendtrim execute or route my LLM requests?
+No. Spendtrim is a cost-estimation and optimization-planning tool. It does not currently act as a production LLM gateway.
+
+### How are costs calculated?
+The calculation engine uses the workload assumptions and the pricing data configured for supported providers. The calculation is deterministic, so the same inputs and pricing data produce the same estimate.
+
+### Does the AI make the final cost calculation?
+No. Gemini is used to extract structured workload information from natural-language input. The TypeScript cost engine performs the actual calculations.
+
+### Are the savings guaranteed?
+No. Savings are estimates based on the selected workload, pricing data, and optimization assumptions. Actual production costs can differ.
+
+## Final CTA
+
+### Get a clearer picture of your LLM spending.
+
+Analyze a workload, review the assumptions, and find out where you may be able to save.
+
+**CTA:** Analyze my workload
