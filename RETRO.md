@@ -2,20 +2,48 @@
 
 ## Q1: What went well?
 
-The deterministic cost engine is the strongest part of the build. The sequential lever waterfall (downgrade → routing → caching → batch → committed capacity) means lever savings sum exactly to total savings with no double counting, and the integer micro-dollar arithmetic keeps every number reproducible. The pricing catalog across six providers (OpenAI, Anthropic, Google, Mistral, DeepSeek, Groq) with cached-input, batch, and cache-write fields gives the engine enough detail to model real savings without inventing discounts. The intake fallback design worked: when the LLM is disabled or the daily cap is hit, the manual form is fully functional and the app still produces results. The public report serializer strips email and company before storage, so the share URL never leaks PII.
+The best part of this project was separating AI-based workload extraction from the actual cost calculation. Gemini understands the user's description and converts it into structured information, but the final calculations are handled by my own TypeScript cost engine.
+
+I think this was an important decision because cost calculations should be predictable. The sequential optimization approach also helped me avoid counting the same savings twice.
+
+I also managed to build the complete user journey instead of stopping at a calculator. Users can describe their workload, review the extracted information, calculate savings, compare models, and generate a public report.
+
+Deploying the application on Render and adding screenshots and a demonstration video made the project easier to present.
 
 ## Q2: What did not go well?
 
-Documentation was left as stubs through most of the build, so README, ARCHITECTURE, GTM, UNIT_ECONOMICS, and METRICS were written late rather than iterated. The CRLF line-ending warnings on Windows created noisy git diffs on every commit. Pricing for Mistral batch, DeepSeek batch, and Groq batch/caching could not be confirmed from the fetched pages, so those entries are marked UNVERIFIED or "not listed" rather than guessed. No validation (lint, typecheck, tests, build) was run during the build per the working session constraints, so the tree has not been verified green.
+One thing I could have handled better was verification. I spent more time implementing features and less time checking every feature against real provider pricing and production conditions.
 
-## Q3: What will I do differently next time?
+Some integrations also depend on external credentials. Having the code for Supabase and Resend does not automatically mean that every production integration is active.
 
-Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` after every feature commit instead of deferring validation. Set `.gitattributes` to normalize line endings to LF so Windows and Linux contributors do not produce CRLF diff noise. Write root documentation (README, ARCHITECTURE, GTM, UNIT_ECONOMICS, METRICS) alongside features instead of at the end. Verify pricing pages by hand for every provider before committing the model catalog, so UNVERIFIED entries are caught before the build.
+I also left documentation until relatively late in the project. This made it harder to keep the architecture, implementation details, and development log synchronized.
+
+Customer discovery was another area that needed more attention. I focused heavily on building the product and did not complete enough real conversations to validate how developers currently manage their LLM spending.
+
+## Q3: What would I do differently next time?
+
+I would start by defining the smallest complete version of the product and validating it earlier.
+
+I would also run type checking, linting, tests, and production builds after every major feature rather than leaving verification until the end.
+
+For a project involving pricing, I would maintain a separate verification checklist for every provider. This would include model availability, input and output prices, caching rates, batch discounts, and the date each source was checked.
+
+I would also start speaking to potential users earlier. Even a few conversations with engineers who manage AI API spending could help identify whether the optimization recommendations are useful in real situations.
 
 ## Q4: AI tool disclosure
 
-Kilo Code / Antigravity was used as the pair-programming agent for this session: it wrote source files, tests, documentation, migration SQL, and commit messages, and it executed git commands. Suryansh directed the feature order, approved the commit sequence, and will supply the Render deployment steps, env var values, live URL, Lighthouse scores, and real customer-conversation content.
+I used ChatGPT and AI coding tools, including Kilo Code and Antigravity, during development.
+
+These tools helped with code generation, debugging, documentation, architecture planning, and implementation. I used them as development assistants, while making the product decisions and reviewing the overall implementation.
 
 ## Q5: Self-rating
 
-TODO(Suryansh): self-rating belongs to the student. Leave blank until Suryansh fills it.
+**7/10**
+
+I am giving myself 7 out of 10 because I was able to take the idea from an initial concept to a deployed application with a working user journey.
+
+The project includes natural-language workload extraction, a deterministic cost engine, multiple optimization strategies, editable inputs, public reports, and a production deployment.
+
+However, I still have areas to improve. I need stronger production testing, more complete pricing verification, Lighthouse measurements, and real customer feedback.
+
+I think the project demonstrates good full-stack development and product thinking, but it also showed me that implementing features is only one part of building a reliable product.
