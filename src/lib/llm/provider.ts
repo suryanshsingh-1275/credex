@@ -101,8 +101,8 @@ export function createLlmProvider(): LlmProvider {
   if (!apiKey) {
     throw new LlmUnavailableError("AI intake is unavailable.");
   }
-  const provider = process.env.LLM_PROVIDER ?? "openai";
-  const model = process.env.LLM_MODEL ?? "gemini-2.0-flash";
+  const provider = process.env.LLM_PROVIDER ?? "gemini";
+  const model = process.env.LLM_MODEL ?? "gemini-3.5-flash-lite";
 
   return {
     async completeJson(request: LlmRequest): Promise<string> {
