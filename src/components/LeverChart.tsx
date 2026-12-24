@@ -5,7 +5,6 @@ const LEVER_LABELS: Record<LeverName, string> = {
   routing: "Routing",
   caching: "Caching",
   batch: "Batch",
-  committed: "Meterline commitment",
 };
 
 function dollars(micros: number): string {
@@ -18,14 +17,9 @@ function dollars(micros: number): string {
 
 export function LeverChart({ result }: { result: CalculationResult }) {
   const totals = new Map<LeverName, number>();
-  let committed = 0;
 
   for (const line of result.lines) {
     for (const lever of line.levers) {
-      if (lever.isCommitment) {
-        committed += lever.savingsMicros;
-        continue;
-      }
       totals.set(lever.lever, (totals.get(lever.lever) ?? 0) + lever.savingsMicros);
     }
   }
@@ -42,7 +36,7 @@ export function LeverChart({ result }: { result: CalculationResult }) {
         <svg
           viewBox="0 0 640 240"
           role="img"
-          aria-label="Bar chart of monthly savings by lever, excluding the Meterline commitment"
+          aria-label="Bar chart of monthly savings by lever"
           className="w-full"
         >
           {entries.map((entry, index) => {
@@ -66,9 +60,6 @@ export function LeverChart({ result }: { result: CalculationResult }) {
             </text>
           ) : null}
         </svg>
-        <p className="mt-2 text-sm text-gray-700">
-          Meterline commitment shown separately: {dollars(committed)} per month.
-        </p>
         <details className="mt-3">
           <summary className="cursor-pointer text-sm font-medium">
             Text alternative and full table
@@ -81,16 +72,12 @@ export function LeverChart({ result }: { result: CalculationResult }) {
               </tr>
             </thead>
             <tbody>
-              {(["downgrade", "routing", "caching", "batch", "committed"] as const).map(
+              {(["downgrade", "routing", "caching", "batch"] as const).map(
                 (lever) => (
                   <tr key={lever}>
                     <td className="border p-2">{LEVER_LABELS[lever]}</td>
                     <td className="border p-2">
-                      {dollars(
-                        lever === "committed"
-                          ? committed
-                          : (totals.get(lever) ?? 0),
-                      )}
+                      {dollars(totals.get(lever) ?? 0)}
                     </td>
                   </tr>
                 ),
