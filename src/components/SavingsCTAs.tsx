@@ -14,11 +14,9 @@ function dollars(micros: number): string {
 export function SavingsCTAs({
   result,
   reportId,
-  reportUrl,
 }: {
   result: CalculationResult;
   reportId?: string;
-  reportUrl?: string;
 }) {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -43,7 +41,6 @@ export function SavingsCTAs({
           spendBand,
           kind,
           reportId,
-          reportUrl,
           honeypot,
         }),
       });
@@ -131,16 +128,6 @@ export function SavingsCTAs({
         <h2 className="text-2xl font-bold">
           You could save {dollars(result.totalSavingsMicros)} per month
         </h2>
-        <p className="mt-2 text-gray-900">
-          That is over $1,000/month. Meterline can review committed-spend and routing. The
-          20% committed-capacity figure is an assumption, not a quote.
-        </p>
-        <a
-          href="mailto:hello@meterline.com?subject=Meterline%20call%20%E2%80%94%20Spendtrim%20report"
-          className="mt-4 inline-block rounded-md bg-blue-800 px-5 py-3 font-semibold text-white"
-        >
-          Book a call with Meterline
-        </a>
         <p className="mt-6 text-sm font-medium text-gray-900">Save this report to email (asked after results).</p>
         {form("save_report", "Email me this report")}
         {status === "success" ? <p className="mt-3 text-sm text-green-900">{message}</p> : null}
