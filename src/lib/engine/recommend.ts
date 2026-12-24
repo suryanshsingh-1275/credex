@@ -60,12 +60,10 @@ export function buildReason(
   if (levers.length === 0) {
     return `No lever reduces this line; ${baseModel.name} is already efficient at this volume.`;
   }
-  const labels = levers
-    .filter((lever) => !lever.isCommitment)
-    .map((lever) => lever.lever);
+  const labels = levers.map((lever) => lever.lever);
   const currentDollars = (currentMicros / 1_000_000).toFixed(2);
   const optimizedDollars = (optimizedMicros / 1_000_000).toFixed(2);
   return `Recommended base: ${recommendedModel.name}. Applied ${labels.join(
     ", ",
-  )} plus the 20% committed-capacity discount; this line moves from $${currentDollars}/month to $${optimizedDollars}/month.`;
+  )}; this line moves from $${currentDollars}/month to $${optimizedDollars}/month.`;
 }
