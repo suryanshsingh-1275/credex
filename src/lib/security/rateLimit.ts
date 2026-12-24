@@ -52,34 +52,15 @@ export async function checkRateLimitAsync(
   const supabase = getSupabaseAdmin();
   if (!supabase) return memoryCheck(key, rule);
 
-  const now = new Date();
-  const { data } = await supabase
-    .from("rate_limits")
-    .select("count, reset_at")
-    .eq("key", key)
-    .maybeSingle();
-
-  if (!data || new Date(data.reset_at as string).getTime() <= now.getTime()) {
-    const resetAt = new Date(now.getTime() + rule.windowMs).toISOString();
-    await supabase.from("rate_limits").upsert({
-      key,
-      count: 1,
-      reset_at: resetAt,
-    });
-    return { allowed: true, retryAfterMs: 0 };
-  }
-
-  const count = Number(data.count);
-  const resetAt = new Date(data.reset_at as string).getTime();
-  if (count >= rule.max) {
-    return { allowed: false, retryAfterMs: Math.max(0, resetAt - now.getTime()) };
-  }
-
-  await supabase
-    .from("rate_limits")
-    .update({ count: count + 1 })
-    .eq("key", key);
-  return { allowed: true, retryAfterMs: 0 };
+  const { data, error } = await supabase.rpc("hit_rate_limit", {
+    p_key: key,
+    p_max: rule.max,
+    p_window_ms: rule.windowMs,
+  });
+  // If the database is unreachable, still limit per instance.
+  if (error) return memoryCheck(key, rule);
+  const retryAfterMs = Number(data ?? 0);
+  return { allowed: retryAfterMs === 0, retryAfterMs };
 }
 
 export function checkRateLimit(
