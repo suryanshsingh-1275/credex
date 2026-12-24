@@ -6,6 +6,8 @@ const memory = new Map<string, { reservedMicros: number; calls: number }>();
 // https://ai.google.dev/pricing). Free-tier models (gemini-2.0-flash, gemini-1.5-flash)
 // are free, so their reservation is $0; paid models reserve the worst case.
 const GEMINI_MODEL_PRICES: Record<string, { inputPer1M: number; outputPer1M: number }> = {
+  // Has a free tier, but reserve at the paid rate so a billed key stays capped.
+  "gemini-3.5-flash-lite": { inputPer1M: 0.3, outputPer1M: 2.5 },
   "gemini-2.0-flash": { inputPer1M: 0, outputPer1M: 0 },
   "gemini-1.5-flash": { inputPer1M: 0, outputPer1M: 0 },
   "gemini-2.5-flash": { inputPer1M: 0.075, outputPer1M: 0.3 },
@@ -61,7 +63,7 @@ function utcDayKey(now = new Date()): string {
     .slice(0, 10);
 }
 
-function memoryAcquire(model = "gemini-2.0-flash"): { allowed: boolean; remainingMicros: number } {
+function memoryAcquire(model = "gemini-3.5-flash-lite"): { allowed: boolean; remainingMicros: number } {
   const cap = getDailyCapMicros();
   const reserve = estimateGeminiCallMicros(model, 2000, 1500);
   const key = utcDayKey();
@@ -79,7 +81,7 @@ function memoryAcquire(model = "gemini-2.0-flash"): { allowed: boolean; remainin
   return { allowed: true, remainingMicros: cap - state.reservedMicros };
 }
 
-export async function acquireAiBudgetAsync(model = "gemini-2.0-flash"): Promise<{
+export async function acquireAiBudgetAsync(model = "gemini-3.5-flash-lite"): Promise<{
   allowed: boolean;
   remainingMicros: number;
 }> {
@@ -88,31 +90,16 @@ export async function acquireAiBudgetAsync(model = "gemini-2.0-flash"): Promise<
 
   const cap = getDailyCapMicros();
   const reserve = estimateGeminiCallMicros(model, 2000, 1500);
-  const day = utcDayKey();
-
-  const { data } = await supabase
-    .from("llm_usage")
-    .select("reserved_micro_usd, spend_micro_usd, calls")
-    .eq("day", day)
-    .maybeSingle();
-
-  const reserved = Number(data?.reserved_micro_usd ?? 0);
-  const remaining = cap - reserved;
-  if (remaining < reserve) {
-    return { allowed: false, remainingMicros: Math.max(0, remaining) };
-  }
-
-  const nextReserved = reserved + reserve;
-  const nextCalls = Number(data?.calls ?? 0) + 1;
-  await supabase.from("llm_usage").upsert({
-    day,
-    reserved_micro_usd: nextReserved,
-    spend_micro_usd: Number(data?.spend_micro_usd ?? 0),
-    calls: nextCalls,
+  const { data, error } = await supabase.rpc("reserve_llm_budget", {
+    p_day: utcDayKey(),
+    p_reserve: reserve,
+    p_cap: cap,
   });
-  return { allowed: true, remainingMicros: cap - nextReserved };
+  // Fail closed: no reservation, no paid call. -1 means the cap is reached.
+  if (error || data === null || Number(data) < 0) return { allowed: false, remainingMicros: 0 };
+  return { allowed: true, remainingMicros: Number(data) };
 }
 
-export function acquireAiBudget(model = "gemini-2.0-flash"): { allowed: boolean; remainingMicros: number } {
+export function acquireAiBudget(model = "gemini-3.5-flash-lite"): { allowed: boolean; remainingMicros: number } {
   return memoryAcquire(model);
 }
