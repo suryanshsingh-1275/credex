@@ -77,7 +77,7 @@ export default async function ReportPage({
       </h1>
       <p className="mt-2 text-gray-700">
         Public snapshot of models, volumes, and savings. Email and company are never stored
-        on this page. List prices plus the stated 20% Meterline committed-capacity assumption.
+        on this page. Estimates use list prices.
       </p>
 
       <section className="mt-6 grid gap-4 md:grid-cols-3">
