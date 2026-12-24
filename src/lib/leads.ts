@@ -10,11 +10,15 @@ export const leadSchema = z.object({
   spendBand: z
     .union([z.enum(["under_1k", "1k_5k", "5k_20k", "20k_plus"]), z.literal("")])
     .optional(),
-  kind: z.enum(["save_report", "price_drop", "meterline_call"]).default("save_report"),
+  kind: z.enum(["save_report", "price_drop"]).default("save_report"),
   reportId: z.string().max(32).optional(),
-  reportUrl: z.union([z.string().url().max(500), z.literal("")]).optional(),
   honeypot: z.string().max(120).optional().default(""),
 });
+
+function reportLink(id?: string): string | undefined {
+  const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  return site && id && /^[\w-]{12}$/.test(id) ? `${site}/r/${id}` : undefined;
+}
 
 export type LeadInput = z.infer<typeof leadSchema>;
 
@@ -50,7 +54,8 @@ export async function saveLead(
 
   const emailSent = await sendReportEmail({
     email: input.email,
-    reportUrl: input.reportUrl,
+    // Built on the server so nobody can email an arbitrary link from our domain.
+    reportUrl: reportLink(input.reportId),
     kind: input.kind,
   });
   return { ok: true, emailSent };
