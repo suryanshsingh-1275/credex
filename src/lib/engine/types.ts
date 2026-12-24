@@ -1,13 +1,12 @@
 import type { ModelPrice } from "@/data/models";
 import type { WorkloadLine } from "@/lib/schemas/workload";
 
-export type LeverName = "downgrade" | "routing" | "caching" | "batch" | "committed";
+export type LeverName = "downgrade" | "routing" | "caching" | "batch";
 
 export interface LeverContribution {
   lever: LeverName;
   savingsMicros: number;
   description: string;
-  isCommitment?: boolean;
 }
 
 export interface TopModelOption {
