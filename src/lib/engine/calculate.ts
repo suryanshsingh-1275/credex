@@ -24,7 +24,6 @@ import type { WorkloadLine } from "@/lib/schemas/workload";
 //    discount on the same tokens: cache is applied first, then batch on what
 //    is left. Official pages we fetched did not confirm stacking cache+batch
 //    on one request, so we refuse to invent a stacked rate.
-// 5. Committed capacity: flat 20% Meterline discount on remaining list spend.
 
 interface Portion {
   model: ModelPrice;
@@ -116,23 +115,8 @@ export function calculateWorkload(lines: WorkloadLine[]): CalculationResult {
       });
     }
 
-    const remaining = portions.reduce((sum, portion) => sum + portion.costMicros, 0);
-    const commitmentSavings = round(remaining * 0.2);
-    levers.push({
-      lever: "committed",
-      savingsMicros: commitmentSavings,
-      description:
-        "Meterline committed-capacity discount: 20% off remaining spend.",
-      isCommitment: true,
-    });
-
     const leverSavings = levers.reduce((sum, lever) => sum + lever.savingsMicros, 0);
-    const clampedSavings = Math.min(leverSavings, currentMicros);
-    if (clampedSavings !== leverSavings) {
-      const committed = levers[levers.length - 1];
-      committed.savingsMicros -= leverSavings - clampedSavings;
-    }
-    const finalOptimized = currentMicros - clampedSavings;
+    const finalOptimized = currentMicros - Math.min(leverSavings, currentMicros);
     const lineSavings = currentMicros - finalOptimized;
 
     const recommendedChange = downgrade.changed
@@ -188,7 +172,7 @@ export function calculateWorkload(lines: WorkloadLine[]): CalculationResult {
     optimizedTotalMicros,
     totalSavingsMicros,
     annualSavingsMicros: totalSavingsMicros * 12,
-    engineVersion: "1.1.0",
+    engineVersion: "2.0.0",
     highSavings: totalSavingsMicros > 1_000_000_000,
     lowSavings: totalSavingsMicros < 50_000_000,
     noSavingsMessage,
