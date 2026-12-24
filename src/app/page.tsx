@@ -20,13 +20,6 @@ export default function Home() {
         >
           Calculate my savings
         </a>
-        <aside className="mt-6 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-          <p className="font-semibold">MOCKED social proof</p>
-          <p className="mt-1">
-            “We thought we were already on the cheap model.” — placeholder quote. Real
-            quotes will replace this after interviews. No testimonials are invented.
-          </p>
-        </aside>
       </section>
 
       <section id="workload" className="rounded-xl border border-gray-300 bg-white p-6 shadow-sm">
@@ -55,9 +48,8 @@ export default function Home() {
             <dt className="font-semibold">How accurate is this?</dt>
             <dd className="mt-1 text-gray-800">
               Current cost uses published per-token list prices checked 2026-12-20. Savings
-              are a sequential waterfall. The 20% Meterline committed-capacity discount is an
-              assumption, labeled as such. We do not invent prices or stack undocumented
-              cache+batch rates.
+              are a sequential waterfall of downgrade, routing, caching and batch. They are
+              estimates, so test model quality before switching.
             </dd>
           </div>
           <div>
@@ -82,8 +74,7 @@ export default function Home() {
       </section>
 
       <footer className="mt-12 border-t border-gray-300 pt-6 text-sm text-gray-700">
-        Spendtrim is a Meterline take-home. Prices are list prices checked on 2026-12-20.
-        Committed discounts are assumptions stated in the UI.
+        Spendtrim estimates use list prices checked on 2026-12-20.
       </footer>
     </main>
   );
