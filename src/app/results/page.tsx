@@ -105,7 +105,7 @@ export default function ResultsPage() {
       <LeverChart result={result} />
       <TopModelsTable result={result} />
       <ShareReport result={result} onCreated={(id, url) => setShare({ id, url })} />
-      <SavingsCTAs result={result} reportId={share.id} reportUrl={share.url} />
+      <SavingsCTAs result={result} reportId={share.id} />
 
       <p className="mt-8 text-sm text-gray-600">
         Engine version {result.engineVersion}. This is an estimate from list prices and
