@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const model = process.env.LLM_MODEL ?? "gemini-2.0-flash";
+  const model = process.env.LLM_MODEL ?? "gemini-3.5-flash-lite";
   const budget = await acquireAiBudgetAsync(model);
   if (!budget.allowed) {
     return NextResponse.json(
