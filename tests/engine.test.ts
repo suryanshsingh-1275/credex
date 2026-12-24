@@ -131,7 +131,7 @@ describe("cost engine routing and caching", () => {
   });
 });
 
-describe("cost engine batch and commitment", () => {
+describe("cost engine batch", () => {
   it("applies the batch discount to the batch-eligible share", () => {
     const input = line({
       modelId: "claude-haiku-5.5",
@@ -172,21 +172,16 @@ describe("cost engine batch and commitment", () => {
     expect(fullBatch).toBeGreaterThan(halfBatch);
   });
 
-  it("applies the 20% committed discount last", () => {
-    const input = line({
-      qualityRequirement: "must_stay_frontier",
-      repeatedPrefixShare: 0,
-      batchEligibleShare: 0,
-    });
-    const result = calculateWorkload([input]);
-    const resultLine = result.lines[0]!;
-    const committed = resultLine.levers[resultLine.levers.length - 1]!;
-    expect(committed.lever).toBe("committed");
-    expect(committed.savingsMicros).toBeGreaterThan(0);
-    expect(resultLine.optimizedCostMicros).toBe(
-      resultLine.currentCostMicros -
-        resultLine.levers.reduce((sum, lever) => sum + lever.savingsMicros, 0),
-    );
+  it("claims no savings when no lever applies", () => {
+    const result = calculateWorkload([
+      line({
+        qualityRequirement: "must_stay_frontier",
+        repeatedPrefixShare: 0,
+        batchEligibleShare: 0,
+      }),
+    ]);
+    expect(result.lines[0]!.levers).toEqual([]);
+    expect(result.totalSavingsMicros).toBe(0);
   });
 });
 
